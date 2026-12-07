@@ -1,285 +1,3 @@
--- [SIEXTHER] VIP UNIV Liquid Glass theme v8 (glass animation, NO blue-screen effect, layout-safe).
--- Same values as VIPUNIV.lua (palette, settings.Glass.surface/.card, GlassTint,
--- GlassFill, panel 0.48 / card 0.88, corner 22/11, sheen timing 1.7s Sine
--- every 7s, hover 0.84/0.88) BUT the sheen sweep is done by tweening the
--- GlassTint UIGradient Offset instead of a moving Frame:
---  * This finisher creates NO GuiObject at all (no Frame/Image/Text).
---    It only adds UIGradient / UICorner / UIStroke, which are NOT layout
---    items, so UIListLayout/UIGridLayout panels can never be scrambled.
---  * No screen effect, no lighting change, no descendant clipping, no Size /
---    Position / ZIndex changes, and no BackgroundColor3 property watcher
---    (nothing fights the original scripts, so toggles/states keep working).
---  * TextLabels/TextBoxes/ImageLabels are never restyled.
--- Singleton: only the first loaded copy runs; everything is pcall-guarded.
-if getgenv and getgenv().SIEXTHER_VIP_GLASS_V8 then return end
-if getgenv then getgenv().SIEXTHER_VIP_GLASS_V8 = true end
-task.spawn(function()
-    local TweenService = game:GetService("TweenService")
-
-    -- ===== copied from VIPUNIV.lua: palette + Glass (screen-effect size omitted on purpose) =====
-    local settings = {
-        primaryColor = Color3.fromRGB(70, 130, 255),
-        accentColor = Color3.fromRGB(100, 200, 255),
-        bgColor = Color3.fromRGB(43, 62, 91),
-        buttonColor = Color3.fromRGB(219, 232, 255),
-        textColor = Color3.fromRGB(255, 255, 255)
-    }
-    settings.Glass = {
-        panelTransparency = 0.48,
-        cardTransparency = 0.88,
-    }
-    function settings.Glass.surface(object, transparency, radius, edge)
-        object.BackgroundTransparency = transparency
-        object.BorderSizePixel = 0
-        local corner = object:FindFirstChildOfClass("UICorner") or Instance.new("UICorner", object)
-        corner.CornerRadius = UDim.new(0, radius)
-        local stroke = object:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", object)
-        stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        stroke.Color = settings.primaryColor
-        stroke.Thickness = radius >= 20 and 1.6 or 1
-        stroke.Transparency = edge or 0.78
-        if not stroke:FindFirstChild("GlassEdge") then
-            local shine = Instance.new("UIGradient")
-            shine.Name = "GlassEdge"
-            shine.Rotation = 125
-            shine.Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(133, 184, 255)),
-                ColorSequenceKeypoint.new(0.35, settings.primaryColor),
-                ColorSequenceKeypoint.new(0.75, Color3.fromRGB(55, 108, 211)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(139, 194, 255)),
-            })
-            shine.Transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 0),
-                NumberSequenceKeypoint.new(0.38, 0.36),
-                NumberSequenceKeypoint.new(0.72, 0.78),
-                NumberSequenceKeypoint.new(1, 0.12),
-            })
-            shine.Parent = stroke
-        end
-    end
-    local function glassCard(object, radius)
-        if not object:IsA("GuiObject") or object.BackgroundTransparency == 1 then return end
-        object.BackgroundColor3 = settings.buttonColor
-        settings.Glass.surface(object, settings.Glass.cardTransparency, radius, 0.62)
-        if not object:FindFirstChild("GlassFill") then
-            local fill = Instance.new("UIGradient")
-            fill.Name = "GlassFill"
-            fill.Rotation = 105
-            fill.Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-                ColorSequenceKeypoint.new(0.48, Color3.fromRGB(183, 207, 243)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 244, 255)),
-            })
-            fill.Parent = object
-        end
-        if object:IsA("TextButton") then
-            object.AutoButtonColor = false
-            object.MouseEnter:Connect(function()
-                TweenService:Create(object, TweenInfo.new(0.16), {BackgroundTransparency = 0.84}):Play()
-            end)
-            object.MouseLeave:Connect(function()
-                TweenService:Create(object, TweenInfo.new(0.2), {BackgroundTransparency = settings.Glass.cardTransparency}):Play()
-            end)
-        end
-    end
-    -- ===== end of copied theme code =====
-
-    local function spread(c)
-        return (math.max(c.R, math.max(c.G, c.B)) - math.min(c.R, math.min(c.G, c.B))) * 255
-    end
-    local function isBlue(c)
-        return c.B > c.G + 0.08 and c.B > c.R + 0.08
-    end
-    local function isSemantic(c)
-        return spread(c) > 60 and not isBlue(c)
-    end
-    local function absSize(obj)
-        local ok, size = pcall(function() return obj.AbsoluteSize end)
-        if ok and size then return size end
-        return Vector2.new(0, 0)
-    end
-    local function compactRadius(size, maxRadius)
-        local m = math.min(size.X, size.Y)
-        if m <= 0 then return maxRadius end
-        return math.max(4, math.min(maxRadius, math.floor(m / 3)))
-    end
-    -- Functional parts that must never be glassed: slider fills/knobs, toggle
-    -- dots, status indicators, progress fills, check marks.
-    local function isFunctionalPart(obj)
-        local n = string.lower(obj.Name)
-        return string.find(n, "fill", 1, true) or string.find(n, "knob", 1, true)
-            or string.find(n, "thumb", 1, true) or string.find(n, "handle", 1, true)
-            or string.find(n, "dot", 1, true) or string.find(n, "indicator", 1, true)
-            or string.find(n, "checkmark", 1, true) or string.find(n, "progress", 1, true)
-            or string.find(n, "sheen", 1, true) or string.find(n, "shadow", 1, true)
-    end
-
-    local mainPanels = {} -- [ScreenGui] = panel
-
-    local function stylePanel(panel, gui)
-        panel.BackgroundColor3 = settings.bgColor
-        panel.BorderSizePixel = 0
-        settings.Glass.surface(panel, settings.Glass.panelTransparency, 22, 0.18)
-        if panel:GetAttribute("VIPGlassV8Panel") then return end
-        panel:SetAttribute("VIPGlassV8Panel", true)
-        -- GlassTint copied verbatim from VIPUNIV.
-        local tint = panel:FindFirstChild("GlassTint")
-        if not tint then
-            tint = Instance.new("UIGradient")
-            tint.Name = "GlassTint"
-            tint.Rotation = 100
-            tint.Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
-                ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
-            })
-            tint.Parent = panel
-        end
-        -- LiquidSheen, layout-safe version: the SAME 1.7s Sine sweep every
-        -- 7s as VIPUNIV, but it tweens the tint gradient's Offset, so no
-        -- moving Frame ever enters the panel or its layout.
-        task.spawn(function()
-            while panel.Parent do
-                if panel.Visible and gui.Enabled then
-                    tint.Offset = Vector2.new(-1, 0)
-                    local sweep = TweenService:Create(tint,
-                        TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
-                        {Offset = Vector2.new(1, 0)})
-                    sweep:Play()
-                    sweep.Completed:Wait()
-                end
-                task.wait(7)
-            end
-        end)
-    end
-
-    local function styleCard(obj)
-        if obj:GetAttribute("VIPGlassV8") then return end
-        if obj.BackgroundTransparency >= 0.99 then return end
-        if isFunctionalPart(obj) then return end
-        local c = obj.BackgroundColor3
-        if isSemantic(c) then return end
-        local size = absSize(obj)
-        if size.X > 0 and (size.X < 40 or size.Y < 18) then return end
-        obj:SetAttribute("VIPGlassV8", true)
-        if isBlue(c) then
-            -- Active/primary element: keep its blue exactly, glass edge only.
-            local tr = obj.BackgroundTransparency
-            settings.Glass.surface(obj, tr, compactRadius(size, 11), 0.62)
-            obj.BackgroundColor3 = c
-            obj.BackgroundTransparency = math.max(tr, 0.15)
-            return
-        end
-        glassCard(obj, compactRadius(size, 11))
-    end
-
-    local styleObject
-    styleObject = function(obj, gui)
-        -- Only background-bearing containers/buttons. Labels, text boxes,
-        -- images and scrolling frames are left exactly as authored.
-        if not (obj:IsA("Frame") or obj:IsA("TextButton")) then return end
-        local parent = obj.Parent
-        local isPanel = false
-        if obj:IsA("Frame") and parent and parent:IsA("ScreenGui") then
-            local size = absSize(obj)
-            if size.X >= 110 and size.Y >= 55 then
-                isPanel = true
-            elseif not obj:GetAttribute("VIPGlassV8Retry") then
-                obj:SetAttribute("VIPGlassV8Retry", true)
-                task.delay(1, function()
-                    if obj.Parent then pcall(styleObject, obj, gui) end
-                end)
-            end
-        end
-        if isPanel then
-            if not mainPanels[gui] then mainPanels[gui] = obj end
-            pcall(stylePanel, obj, gui)
-        else
-            pcall(styleCard, obj)
-        end
-    end
-
-    local function rescan(gui)
-        if not mainPanels[gui] then
-            local best, bestArea = nil, 0
-            for _, child in ipairs(gui:GetChildren()) do
-                if child:IsA("Frame") then
-                    local s = absSize(child)
-                    if s.X >= 110 and s.Y >= 55 and s.X * s.Y > bestArea then
-                        best, bestArea = child, s.X * s.Y
-                    end
-                end
-            end
-            if best then
-                mainPanels[gui] = best
-                pcall(stylePanel, best, gui)
-            end
-        end
-        for _, desc in ipairs(gui:GetDescendants()) do
-            styleObject(desc, gui)
-        end
-    end
-
-    local function watchGui(gui)
-        if gui:GetAttribute("VIPGlassV8Watch") then return end
-        gui:SetAttribute("VIPGlassV8Watch", true)
-        rescan(gui)
-        gui.DescendantAdded:Connect(function(desc)
-            task.wait(0.05)
-            styleObject(desc, gui)
-        end)
-    end
-
-    local EXTRA_NAMES = {
-        BypassGenUI = true, AntiLagFPSBooster = true, SuperRingPartsGUI = true,
-        CrosshairHub_UI = true, HeavyWinds2GUI = true, PartOrbitBlackHoleGUI = true,
-        AutoTranslateGUI = true, ESPPlayerGUI = true, ToFTargetSelector = true,
-        RemoteFirer = true, BackgroundNotif = true, DraggableGui = true,
-        Emoter = true, ExplorerSelections = true, FlyModernGUI = true,
-        AutoWalkRecorder = true, ModernAudioScanner = true, DayCycleChanger = true,
-        ServerBrowserGui = true, TeleportGUI = true,
-    }
-    local function isTarget(gui)
-        if not gui:IsA("ScreenGui") or gui.Name == "SiextherIlhan" then return false end
-        local up = string.upper(gui.Name)
-        if string.find(up, "SIEXTHER", 1, true) or string.find(up, "SXTHR", 1, true)
-            or string.find(up, "HANN", 1, true) or string.find(up, "ILHAN", 1, true) then
-            return true
-        end
-        return EXTRA_NAMES[gui.Name] == true
-    end
-
-    local function sweep(root)
-        if not root then return end
-        for _, child in ipairs(root:GetChildren()) do
-            if isTarget(child) then pcall(watchGui, child) end
-        end
-    end
-    local function hookRoot(root)
-        if not root then return end
-        sweep(root)
-        root.ChildAdded:Connect(function(child)
-            if isTarget(child) then
-                task.wait(0.1)
-                pcall(watchGui, child)
-            end
-        end)
-    end
-
-    local roots = {}
-    pcall(function()
-        local plr = game:GetService("Players").LocalPlayer
-        if plr then roots[#roots + 1] = plr:WaitForChild("PlayerGui") end
-    end)
-    pcall(function() roots[#roots + 1] = game:GetService("CoreGui") end)
-    pcall(function() if gethui then roots[#roots + 1] = gethui() end end)
-    for _, root in ipairs(roots) do pcall(hookRoot, root) end
-    for _ = 1, 5 do
-        task.wait(2)
-        for _, root in ipairs(roots) do pcall(sweep, root) end
-    end
-end)
--- [/SIEXTHER VIP UNIV v8]
 
 
 local ScreenGui = Instance.new("ScreenGui")
@@ -292,7 +10,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 280, 0, 280)
 MainFrame.Position = UDim2.new(0.5, -140, 0.5, -140)
-MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
 MainFrame.BorderSizePixel = 0
 MainFrame.Parent = ScreenGui
 
@@ -309,7 +27,7 @@ mainCorner.Parent = MainFrame
 local TitleBar = Instance.new("Frame")
 TitleBar.Name = "TitleBar"
 TitleBar.Size = UDim2.new(1, 0, 0, 28)
-TitleBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+TitleBar.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 TitleBar.BorderSizePixel = 0
 TitleBar.Parent = MainFrame
 
@@ -351,7 +69,7 @@ local MinimizeButton = Instance.new("TextButton")
 MinimizeButton.Name = "Minimize"
 MinimizeButton.Size = UDim2.new(0, 24, 0, 20)
 MinimizeButton.Position = UDim2.new(1, -52, 0, 4)
-MinimizeButton.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
+MinimizeButton.BackgroundColor3 = Color3.fromRGB(50, 130, 180)
 MinimizeButton.Text = "–"
 MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 MinimizeButton.Font = Enum.Font.GothamBold
@@ -368,7 +86,7 @@ local LogsFrame = Instance.new("ScrollingFrame")
 LogsFrame.Name = "Logs"
 LogsFrame.Size = UDim2.new(1, -16, 1, -68)
 LogsFrame.Position = UDim2.new(0, 8, 0, 34)
-LogsFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
+LogsFrame.BackgroundColor3 = Color3.fromRGB(15, 18, 22)
 LogsFrame.BorderSizePixel = 0
 LogsFrame.ScrollBarThickness = 4
 LogsFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 130, 255)
@@ -384,9 +102,9 @@ local ScanButton = Instance.new("TextButton")
 ScanButton.Name = "Scan"
 ScanButton.Size = UDim2.new(1, -16, 0, 28)
 ScanButton.Position = UDim2.new(0, 8, 1, -33)
-ScanButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+ScanButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
 ScanButton.Text = "SCAN"
-ScanButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ScanButton.TextColor3 = Color3.fromRGB(200, 200, 200)
 ScanButton.Font = Enum.Font.GothamBold
 ScanButton.TextSize = 12
 ScanButton.BorderSizePixel = 0
@@ -415,7 +133,7 @@ LoadBar.Parent = MainFrame
 local AudioTemplate = Instance.new("Frame")
 AudioTemplate.Name = "Audio"
 AudioTemplate.Size = UDim2.new(1, -10, 0, 26)
-AudioTemplate.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+AudioTemplate.BackgroundColor3 = Color3.fromRGB(25, 30, 38)
 AudioTemplate.BorderSizePixel = 0
 AudioTemplate.Visible = false
 AudioTemplate.Parent = LogsFrame
@@ -431,7 +149,7 @@ AudioIcon.Position = UDim2.new(0, 3, 0.5, -11)
 AudioIcon.BackgroundTransparency = 1
 AudioIcon.Text = "🎵"
 AudioIcon.TextSize = 16
-AudioIcon.TextColor3 = Color3.fromRGB(100, 200, 255)
+AudioIcon.TextColor3 = Color3.fromRGB(135, 206, 250)
 AudioIcon.Parent = AudioTemplate
 
 local AudioLabel = Instance.new("TextLabel")
@@ -440,7 +158,7 @@ AudioLabel.Size = UDim2.new(1, -60, 1, 0)
 AudioLabel.Position = UDim2.new(0, 28, 0, 0)
 AudioLabel.BackgroundTransparency = 1
 AudioLabel.Text = "Audio Name"
-AudioLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+AudioLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
 AudioLabel.Font = Enum.Font.Gotham
 AudioLabel.TextSize = 10
 AudioLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -459,7 +177,7 @@ local InfoPanel = Instance.new("Frame")
 InfoPanel.Name = "Info"
 InfoPanel.Size = UDim2.new(0, 280, 0, 240)
 InfoPanel.Position = UDim2.new(0.5, -140, 0.5, -120)
-InfoPanel.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+InfoPanel.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
 InfoPanel.BorderSizePixel = 0
 InfoPanel.Visible = false
 InfoPanel.Parent = ScreenGui
@@ -504,9 +222,9 @@ local InfoText = Instance.new("TextLabel")
 InfoText.Name = "TextLabel"
 InfoText.Size = UDim2.new(1, -16, 0, 40)
 InfoText.Position = UDim2.new(0, 8, 0, 34)
-InfoText.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
+InfoText.BackgroundColor3 = Color3.fromRGB(15, 18, 22)
 InfoText.Text = ""
-InfoText.TextColor3 = Color3.fromRGB(255, 255, 255)
+InfoText.TextColor3 = Color3.fromRGB(200, 200, 200)
 InfoText.Font = Enum.Font.GothamBold
 InfoText.TextSize = 11
 InfoText.TextWrapped = true
@@ -527,7 +245,7 @@ local VisualizerFrame = Instance.new("Frame")
 VisualizerFrame.Name = "Visualizer"
 VisualizerFrame.Size = UDim2.new(1, -16, 0, 100)
 VisualizerFrame.Position = UDim2.new(0, 8, 0, 82)
-VisualizerFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
+VisualizerFrame.BackgroundColor3 = Color3.fromRGB(15, 18, 22)
 VisualizerFrame.BorderSizePixel = 0
 VisualizerFrame.Parent = InfoPanel
 
@@ -562,9 +280,9 @@ local CopyButton = Instance.new("TextButton")
 CopyButton.Name = "Copy"
 CopyButton.Size = UDim2.new(0.31, 0, 1, 0)
 CopyButton.Position = UDim2.new(0, 0, 0, 0)
-CopyButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+CopyButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
 CopyButton.Text = "COPY ID"
-CopyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CopyButton.TextColor3 = Color3.fromRGB(200, 200, 200)
 CopyButton.Font = Enum.Font.GothamBold
 CopyButton.TextSize = 10
 CopyButton.BorderSizePixel = 0
@@ -581,9 +299,9 @@ local ListenButton = Instance.new("TextButton")
 ListenButton.Name = "Listen"
 ListenButton.Size = UDim2.new(0.31, 0, 1, 0)
 ListenButton.Position = UDim2.new(0.345, 0, 0, 0)
-ListenButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+ListenButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
 ListenButton.Text = "PLAY"
-ListenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ListenButton.TextColor3 = Color3.fromRGB(200, 200, 200)
 ListenButton.Font = Enum.Font.GothamBold
 ListenButton.TextSize = 10
 ListenButton.BorderSizePixel = 0
@@ -600,9 +318,9 @@ local DownloadButton = Instance.new("TextButton")
 DownloadButton.Name = "Download"
 DownloadButton.Size = UDim2.new(0.31, 0, 1, 0)
 DownloadButton.Position = UDim2.new(0.69, 0, 0, 0)
-DownloadButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+DownloadButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
 DownloadButton.Text = "UNDUH"
-DownloadButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+DownloadButton.TextColor3 = Color3.fromRGB(200, 200, 200)
 DownloadButton.Font = Enum.Font.GothamBold
 DownloadButton.TextSize = 10
 DownloadButton.BorderSizePixel = 0
@@ -620,7 +338,7 @@ local FloatingButton = Instance.new("TextButton")
 FloatingButton.Name = "FloatingButton"
 FloatingButton.Size = UDim2.new(0, 41, 0, 41)
 FloatingButton.Position = UDim2.new(1, -55, 0.5, -21)
-FloatingButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+FloatingButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
 FloatingButton.Text = "🎵"
 FloatingButton.TextSize = 20
 FloatingButton.Font = Enum.Font.GothamBold
@@ -856,7 +574,7 @@ local function dosweep()
 	if sc then
 		swept = true
 		ScanButton.Text = "SCAN"
-		ScanButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+		ScanButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
 		sc = false
 		CustomNotify("SIEXTHER AUDIO SCANNER", "Scan selesai! " .. cnt .. " audio ditemukan")
 	end
@@ -906,7 +624,7 @@ ScanButton.MouseButton1Click:Connect(function()
 	sc = not sc
 	if sc then
 		ScanButton.Text = "STOP"
-		ScanButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+		ScanButton.BackgroundColor3 = Color3.fromRGB(60, 25, 25)
 		LoadBar.Visible = true
 		LoadBar.Size = UDim2.new(0, 0, 0, 2)
 		LoadBar:TweenSize(UDim2.new(1, 0, 0, 2), "Out", "Quad", 0.5, true)
@@ -916,7 +634,7 @@ ScanButton.MouseButton1Click:Connect(function()
 		end
 	else
 		ScanButton.Text = "SCAN"
-		ScanButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+		ScanButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
 		LoadBar.Visible = false
 		LoadBar.Size = UDim2.new(0, 0, 0, 2)
 	end
