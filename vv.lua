@@ -1,63 +1,175 @@
--- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
--- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
--- pcall-guarded so it can never break the host script.
+-- [SIEXTHER] VIP UNIV Liquid Glass theme v2: restyles this script's SIEXTHER
+-- GUIs exactly like the VIP UNIV main GUI (settings.Glass in VIPUNIV.lua):
+--   main panel : Color3 43,62,91 at 0.48 transparency + GlassTint gradient
+--   cards/etc  : Color3 219,232,255 at 0.88 transparency + GlassFill gradient
+--                + glass edge stroke (primary 70,130,255, transparency 0.62)
+--   blue parts : kept primary, given a slight glass transparency
+--   red/green/other status colors are left untouched.
+-- Everything is pcall-guarded and idempotent; it only watches SIEXTHER-named
+-- ScreenGuis and never touches the main VIP UNIV GUI ("SiextherIlhan").
 task.spawn(function()
     local PRIMARY = Color3.fromRGB(70, 130, 255)
-    local function stylePanel(obj)
-        if not obj:IsA("Frame") then return end
-        if obj.BackgroundTransparency >= 0.99 then return end
-        if obj:FindFirstChild("VIPGlassTint") then return end
-        local ok, size = pcall(function() return obj.AbsoluteSize end)
-        if not ok or size.X < 90 or size.Y < 40 then return end
-        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
-        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
-        local tint = Instance.new("UIGradient")
-        tint.Name = "VIPGlassTint"
-        tint.Rotation = 100
-        tint.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
-            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
-        })
-        tint.Parent = obj
+    local PANEL = Color3.fromRGB(43, 62, 91)
+    local CARD = Color3.fromRGB(219, 232, 255)
+    local WHITE = Color3.fromRGB(255, 255, 255)
+
+    local function spread(c)
+        return (math.max(c.R, math.max(c.G, c.B)) - math.min(c.R, math.min(c.G, c.B))) * 255
+    end
+    local function isBlue(c)
+        return c.B > c.G + 0.08 and c.B > c.R + 0.08
+    end
+    local function isSemantic(c)
+        return spread(c) > 60 and not isBlue(c)
+    end
+
+    local function addCorner(obj, radius)
         if not obj:FindFirstChildOfClass("UICorner") then
             local corner = Instance.new("UICorner")
-            corner.CornerRadius = UDim.new(0, 12)
+            corner.CornerRadius = UDim.new(0, radius)
             corner.Parent = obj
         end
+    end
+    local function addStroke(obj, thickness, transparency)
         if not obj:FindFirstChildOfClass("UIStroke") then
             local stroke = Instance.new("UIStroke")
             stroke.Color = PRIMARY
-            stroke.Thickness = 1.5
-            stroke.Transparency = 0.2
+            stroke.Thickness = thickness
+            stroke.Transparency = transparency
             stroke.Parent = obj
         end
     end
-    local function sweep(root)
-        if not root then return end
-        for _, gui in ipairs(root:GetChildren()) do
-            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
-                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
-                for _, child in ipairs(gui:GetChildren()) do
-                    pcall(stylePanel, child)
-                end
-                for _, desc in ipairs(gui:GetDescendants()) do
-                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
-                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
-                        pcall(stylePanel, desc)
-                    end
-                end
+    local function addGradient(obj, name, rotation, colors)
+        if obj:FindFirstChild(name) then return end
+        local grad = Instance.new("UIGradient")
+        grad.Name = name
+        grad.Rotation = rotation
+        grad.Color = ColorSequence.new(colors)
+        grad.Parent = obj
+    end
+
+    local applyGlass
+    applyGlass = function(obj)
+        if not (obj:IsA("Frame") or obj:IsA("TextButton") or obj:IsA("TextLabel")
+            or obj:IsA("TextBox") or obj:IsA("ScrollingFrame")) then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        local c = obj.BackgroundColor3
+        if isSemantic(c) then return end
+        obj:SetAttribute("VIPGlassBusy", true)
+        local parent = obj.Parent
+        local styled = false
+        if obj:IsA("Frame") and parent and parent:IsA("ScreenGui") then
+            local ok, size = pcall(function() return obj.AbsoluteSize end)
+            if ok and size.X >= 110 and size.Y >= 55 then
+                obj.BackgroundColor3 = PANEL
+                obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.48)
+                addGradient(obj, "VIPGlassTint", 100, {
+                    ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+                    ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+                    ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+                })
+                addCorner(obj, 12)
+                addStroke(obj, 2, 0.18)
+                styled = true
             end
         end
+        if not styled then
+            if isBlue(c) then
+                if obj.BackgroundTransparency < 0.15 then
+                    obj.BackgroundTransparency = 0.15
+                end
+                styled = true
+            else
+                obj.BackgroundColor3 = CARD
+                obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.88)
+                addGradient(obj, "VIPGlassFill", 105, {
+                    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+                    ColorSequenceKeypoint.new(0.48, Color3.fromRGB(183, 207, 243)),
+                    ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 244, 255)),
+                })
+                addCorner(obj, 11)
+                addStroke(obj, 1, 0.62)
+                styled = true
+            end
+        end
+        if styled and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) then
+            local tc = obj.TextColor3
+            if spread(tc) <= 45 and tc ~= WHITE then
+                obj.TextColor3 = WHITE
+            end
+        end
+        obj:SetAttribute("VIPGlassBusy", false)
+        if styled then obj:SetAttribute("VIPGlassed", true) end
     end
-    for _, delay in ipairs({1, 2, 3, 4, 5}) do
-        task.wait(delay)
-        pcall(function()
-            local plr = game:GetService("Players").LocalPlayer
-            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+
+    local function styleObject(obj)
+        pcall(applyGlass, obj)
+        -- Scripts often reset a button/frame back to their old dark color
+        -- after a press or state change: re-glass neutral colors, but let
+        -- blue/state colors win.
+        if obj:IsA("GuiObject") and not obj:GetAttribute("VIPGlassWatchObj") then
+            obj:SetAttribute("VIPGlassWatchObj", true)
+            obj:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+                if obj:GetAttribute("VIPGlassBusy") then return end
+                if not obj:GetAttribute("VIPGlassed") then return end
+                local c = obj.BackgroundColor3
+                if isSemantic(c) or isBlue(c) then return end
+                if c == CARD or c == PANEL then return end
+                pcall(applyGlass, obj)
+            end)
+        end
+    end
+
+    local function watchGui(gui)
+        if gui:GetAttribute("VIPGlassWatch") then return end
+        gui:SetAttribute("VIPGlassWatch", true)
+        for _, desc in ipairs(gui:GetDescendants()) do
+            styleObject(desc)
+        end
+        gui.DescendantAdded:Connect(function(desc)
+            task.wait(0.05)
+            styleObject(desc)
         end)
-        pcall(function() sweep(game:GetService("CoreGui")) end)
-        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+
+    local function isTarget(gui)
+        return gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+            and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) ~= nil
+    end
+
+    local function sweep(root)
+        if not root then return end
+        for _, child in ipairs(root:GetChildren()) do
+            if isTarget(child) then pcall(watchGui, child) end
+        end
+    end
+
+    local function hookRoot(root)
+        if not root then return end
+        sweep(root)
+        root.ChildAdded:Connect(function(child)
+            if isTarget(child) then
+                task.wait(0.1)
+                pcall(watchGui, child)
+            end
+        end)
+    end
+
+    local roots = {}
+    pcall(function()
+        local plr = game:GetService("Players").LocalPlayer
+        if plr then roots[#roots + 1] = plr:WaitForChild("PlayerGui") end
+    end)
+    pcall(function() roots[#roots + 1] = game:GetService("CoreGui") end)
+    pcall(function() if gethui then roots[#roots + 1] = gethui() end end)
+    for _, root in ipairs(roots) do
+        pcall(hookRoot, root)
+    end
+    for _ = 1, 5 do
+        task.wait(2)
+        for _, root in ipairs(roots) do
+            pcall(sweep, root)
+        end
     end
 end)
 
