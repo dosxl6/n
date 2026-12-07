@@ -1,7 +1,7 @@
--- [SIEXTHER] VIP UNIV Liquid Glass theme v4 (compact fix).
+-- [SIEXTHER] VIP UNIV Liquid Glass theme v5 (compact fix, NO blur).
 -- Theme values/functions are copied from VIPUNIV.lua (settings palette,
 -- settings.Glass.surface / .card, GlassTint, LiquidInnerRim, LiquidSheen,
--- GlassShadow, Blur "Ilhan"), but applied compact-safely:
+-- GlassShadow), but applied compact-safely:
 --  * Rim/Sheen frames are only added to panels WITHOUT a UI layout object
 --    (in VIPUNIV the panel has none; adding Frames to a layout panel would
 --    scramble its layout), and only to ONE main panel per ScreenGui.
@@ -10,11 +10,10 @@
 --  * Corner radius scales with element size instead of forcing 11/22.
 --  * ScrollingFrame backgrounds are left as authored.
 -- Singleton: only the first loaded copy runs; everything is pcall-guarded.
-if getgenv and getgenv().SIEXTHER_VIP_GLASS_V4 then return end
-if getgenv then getgenv().SIEXTHER_VIP_GLASS_V4 = true end
+if getgenv and getgenv().SIEXTHER_VIP_GLASS_V5 then return end
+if getgenv then getgenv().SIEXTHER_VIP_GLASS_V5 = true end
 task.spawn(function()
     local TweenService = game:GetService("TweenService")
-    local Lighting = game:GetService("Lighting")
 
     -- ===== copied from VIPUNIV.lua: palette + Glass =====
     local settings = {
@@ -382,32 +381,6 @@ task.spawn(function()
         end
     end
 
-    -- Blur "Ilhan" like VIPUNIV (blurSize 18 while a glass panel is open).
-    -- If the main VIPUNIV GUI's own blur is already on, don't stack.
-    local blurEffect = Instance.new("BlurEffect")
-    blurEffect.Name = "IlhanGlassSub"
-    blurEffect.Size = 0
-    blurEffect.Parent = Lighting
-    task.spawn(function()
-        while true do
-            task.wait(0.5)
-            local want = 0
-            local mainBlur = Lighting:FindFirstChild("Ilhan")
-            if not (mainBlur and mainBlur.Size and mainBlur.Size > 0) then
-                for panel, gui in pairs(panels) do
-                    if not panel.Parent or not gui.Parent then
-                        panels[panel] = nil
-                    elseif panel.Visible and gui.Enabled then
-                        want = settings.Glass.blurSize
-                        break
-                    end
-                end
-            end
-            if blurEffect.Size ~= want then
-                blurEffect.Size = want
-            end
-        end
-    end)
 end)
 
 -- SIEXTHER HANN.SXTHR
