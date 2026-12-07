@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -25,7 +88,7 @@ local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
 mainFrame.Size = UDim2.new(0, 240, 0, 345)
 mainFrame.Position = UDim2.new(0.5, -120, 0.5, -203)
-mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 mainFrame.BackgroundTransparency = 0
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
@@ -49,7 +112,7 @@ mainStroke.Parent = mainFrame
 local topBar = Instance.new("Frame")
 topBar.Name = "TopBar"
 topBar.Size = UDim2.new(1, 0, 0, 38)
-topBar.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+topBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 topBar.BackgroundTransparency = 0
 topBar.BorderSizePixel = 0
 topBar.Parent = mainFrame
@@ -62,7 +125,7 @@ topBarCorner.Parent = topBar
 local topBarFix = Instance.new("Frame")
 topBarFix.Size = UDim2.new(1, 0, 0, 12)
 topBarFix.Position = UDim2.new(0, 0, 1, -12)
-topBarFix.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+topBarFix.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 topBarFix.BackgroundTransparency = 0
 topBarFix.BorderSizePixel = 0
 topBarFix.Parent = topBar
@@ -85,7 +148,7 @@ local minimizeBtn = Instance.new("TextButton")
 minimizeBtn.Name = "MinimizeBtn"
 minimizeBtn.Size = UDim2.new(0, 26, 0, 26)
 minimizeBtn.Position = UDim2.new(1, -58, 0.5, -13)
-minimizeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 minimizeBtn.Text = "–"
 minimizeBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
 minimizeBtn.TextSize = 18
@@ -102,7 +165,7 @@ local closeBtn = Instance.new("TextButton")
 closeBtn.Name = "CloseBtn"
 closeBtn.Size = UDim2.new(0, 26, 0, 26)
 closeBtn.Position = UDim2.new(1, -28, 0.5, -13)
-closeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+closeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 closeBtn.Text = "X"
 closeBtn.TextColor3 = Color3.fromRGB(255, 70, 90)
 closeBtn.TextSize = 14
@@ -141,7 +204,7 @@ playerListLabel.Size = UDim2.new(1, 0, 0, 16)
 playerListLabel.Position = UDim2.new(0, 0, 0, 22)
 playerListLabel.BackgroundTransparency = 1
 playerListLabel.Text = "Pilih Player:"
-playerListLabel.TextColor3 = Color3.fromRGB(150, 150, 160)
+playerListLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 playerListLabel.TextSize = 11
 playerListLabel.Font = Enum.Font.Gotham
 playerListLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -152,13 +215,13 @@ local searchBox = Instance.new("TextBox")
 searchBox.Name = "SearchBox"
 searchBox.Size = UDim2.new(1, 0, 0, 30)
 searchBox.Position = UDim2.new(0, 0, 0, 40)
-searchBox.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+searchBox.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 searchBox.BackgroundTransparency = 0
 searchBox.BorderSizePixel = 0
 searchBox.PlaceholderText = "Cari Player..."
-searchBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 110)
+searchBox.PlaceholderColor3 = Color3.fromRGB(110, 135, 175)
 searchBox.Text = ""
-searchBox.TextColor3 = Color3.fromRGB(200, 200, 210)
+searchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 searchBox.TextSize = 11
 searchBox.Font = Enum.Font.Gotham
 searchBox.ClearTextOnFocus = false
@@ -192,7 +255,7 @@ local playerListFrame = Instance.new("ScrollingFrame")
 playerListFrame.Name = "PlayerListFrame"
 playerListFrame.Size = UDim2.new(1, 0, 0, 95)
 playerListFrame.Position = UDim2.new(0, 0, 0, 90)
-playerListFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+playerListFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 playerListFrame.BackgroundTransparency = 0
 playerListFrame.BorderSizePixel = 0
 playerListFrame.ScrollBarThickness = 3
@@ -245,9 +308,9 @@ local mode2Btn = Instance.new("TextButton")
 mode2Btn.Name = "Mode2Btn"
 mode2Btn.Size = UDim2.new(0.48, 0, 1, 0)
 mode2Btn.Position = UDim2.new(0.52, 0, 0, 0)
-mode2Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+mode2Btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 mode2Btn.Text = "RODOK"
-mode2Btn.TextColor3 = Color3.fromRGB(150, 150, 160)
+mode2Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
 mode2Btn.TextSize = 11
 mode2Btn.Font = Enum.Font.GothamBold
 mode2Btn.BorderSizePixel = 0
@@ -292,7 +355,7 @@ local fireBtn = Instance.new("TextButton")
 fireBtn.Name = "FireBtn"
 fireBtn.Size = UDim2.new(0, 41, 0, 41)
 fireBtn.Position = UDim2.new(1, -70, 0.5, -22)
-fireBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+fireBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 fireBtn.Text = "SX"
 fireBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
 fireBtn.TextSize = 25
@@ -512,7 +575,7 @@ local function updatePlayerList(searchText)
                 local playerBtn = Instance.new("TextButton")
                 playerBtn.Name = otherPlayer.Name
                 playerBtn.Size = UDim2.new(1, -6, 0, 36)
-                playerBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+                playerBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
                 playerBtn.BackgroundTransparency = 0
                 playerBtn.BorderSizePixel = 0
                 playerBtn.Text = ""
@@ -528,7 +591,7 @@ local function updatePlayerList(searchText)
                 avatarImg.Name = "Avatar"
                 avatarImg.Size = UDim2.new(0, 28, 0, 28)
                 avatarImg.Position = UDim2.new(0, 4, 0.5, -14)
-                avatarImg.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+                avatarImg.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
                 avatarImg.BorderSizePixel = 0
                 avatarImg.Image = "rbxthumb://type=AvatarHeadShot&id=" .. otherPlayer.UserId .. "&w=48&h=48"
                 avatarImg.Parent = playerBtn
@@ -543,7 +606,7 @@ local function updatePlayerList(searchText)
                 displayNameLabel.Position = UDim2.new(0, 36, 0, 4)
                 displayNameLabel.BackgroundTransparency = 1
                 displayNameLabel.Text = otherPlayer.DisplayName
-                displayNameLabel.TextColor3 = Color3.fromRGB(220, 220, 230)
+                displayNameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
                 displayNameLabel.TextSize = 11
                 displayNameLabel.Font = Enum.Font.GothamBold
                 displayNameLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -568,7 +631,7 @@ local function updatePlayerList(searchText)
                     
                     for _, btn in pairs(playerListFrame:GetChildren()) do
                         if btn:IsA("TextButton") then
-                            btn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+                            btn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
                         end
                     end
                     
@@ -578,13 +641,13 @@ local function updatePlayerList(searchText)
                 
                 playerBtn.MouseEnter:Connect(function()
                     if selectedPlayer ~= otherPlayer then
-                        TweenService:Create(playerBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(35, 35, 45)}):Play()
+                        TweenService:Create(playerBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(52, 74, 108)}):Play()
                     end
                 end)
                 
                 playerBtn.MouseLeave:Connect(function()
                     if selectedPlayer ~= otherPlayer then
-                        TweenService:Create(playerBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(25, 25, 35)}):Play()
+                        TweenService:Create(playerBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(43, 62, 91)}):Play()
                     end
                 end)
             end
@@ -699,13 +762,13 @@ local function switchMode(newMode)
     if currentMode == 1 then
         mode1Btn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
         mode1Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        mode2Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-        mode2Btn.TextColor3 = Color3.fromRGB(150, 150, 160)
+        mode2Btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+        mode2Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     else
         mode2Btn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
         mode2Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        mode1Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-        mode1Btn.TextColor3 = Color3.fromRGB(150, 150, 160)
+        mode1Btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+        mode1Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     end
     
     -- Jika sebelumnya aktif, start lagi dengan mode baru
@@ -838,25 +901,25 @@ addHoverEffect(fireBtn, Color3.fromRGB(15, 15, 20), Color3.fromRGB(70, 130, 255)
 -- Hover effects untuk mode buttons
 mode1Btn.MouseEnter:Connect(function()
     if currentMode ~= 1 then
-        TweenService:Create(mode1Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(50, 50, 60)}):Play()
+        TweenService:Create(mode1Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(64, 88, 128)}):Play()
     end
 end)
 
 mode1Btn.MouseLeave:Connect(function()
     if currentMode ~= 1 then
-        TweenService:Create(mode1Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 50)}):Play()
+        TweenService:Create(mode1Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(52, 74, 108)}):Play()
     end
 end)
 
 mode2Btn.MouseEnter:Connect(function()
     if currentMode ~= 2 then
-        TweenService:Create(mode2Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(50, 50, 60)}):Play()
+        TweenService:Create(mode2Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(64, 88, 128)}):Play()
     end
 end)
 
 mode2Btn.MouseLeave:Connect(function()
     if currentMode ~= 2 then
-        TweenService:Create(mode2Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 50)}):Play()
+        TweenService:Create(mode2Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(52, 74, 108)}):Play()
     end
 end)
 
@@ -864,7 +927,7 @@ toggleBtn.MouseEnter:Connect(function()
     if autoHeadsitEnabled then
         TweenService:Create(toggleBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 50, 70)}):Play()
     else
-        TweenService:Create(toggleBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(90, 150, 255)}):Play()
+        TweenService:Create(toggleBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(70, 130, 255)}):Play()
     end
 end)
 

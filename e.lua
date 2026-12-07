@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- BY @muhmdilhan_
 function missing(t, f, fallback)
     if type(f) == t then return f end
@@ -364,7 +427,7 @@ screenGui.Parent = Services.CoreGui
 local mainFrame = Instance.new("Frame")
 mainFrame.Size = UDim2.new(0, 240, 0, 250)
 mainFrame.Position = UDim2.new(0.5, -120, 0.5, -125)
-mainFrame.BackgroundColor3 = Color3.fromRGB(15, 18, 25)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.Draggable = true
@@ -382,7 +445,7 @@ mainStroke.Thickness = 2
 local minimizeBtn = Instance.new("TextButton")
 minimizeBtn.Size = UDim2.new(0, 26, 0, 26)
 minimizeBtn.Position = UDim2.new(1, -60, 0, 6)
-minimizeBtn.BackgroundColor3 = Color3.fromRGB(60, 120, 200)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 minimizeBtn.Text = "–"
 minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 minimizeBtn.Font = Enum.Font.GothamBold
@@ -412,7 +475,7 @@ closeCorner.CornerRadius = UDim.new(0, 6)
 local minimizedBtn = Instance.new("TextButton")
 minimizedBtn.Size = UDim2.new(0, 41, 0, 41)
 minimizedBtn.Position = UDim2.new(0, 15, 0, 60)
-minimizedBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+minimizedBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 minimizedBtn.Text = "SX"
 minimizedBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
 minimizedBtn.Font = Enum.Font.GothamBold
@@ -492,7 +555,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/dosxl6/n/refs/heads/m
 local dropdownBtn = Instance.new("TextButton")
 dropdownBtn.Size = UDim2.new(1, -20, 0, 30)
 dropdownBtn.Position = UDim2.new(0, 10, 0, 38)
-dropdownBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+dropdownBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 dropdownBtn.BorderSizePixel = 0
 dropdownBtn.Text = "PILIH MODE ▼"
 dropdownBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -508,7 +571,7 @@ dropdownCorner.CornerRadius = UDim.new(0, 7)
 local dropdownFrame = Instance.new("ScrollingFrame")
 dropdownFrame.Size = UDim2.new(0, 220, 0, 200)
 dropdownFrame.Position = UDim2.new(0, 10, 0, 70)
-dropdownFrame.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+dropdownFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 dropdownFrame.BorderSizePixel = 0
 dropdownFrame.Visible = false
 dropdownFrame.ScrollBarThickness = 6
@@ -528,10 +591,10 @@ for i, mode in ipairs(GlitchModes) do
     local modeBtn = Instance.new("TextButton")
     modeBtn.Size = UDim2.new(1, -10, 0, 28)
     modeBtn.Position = UDim2.new(0, 5, 0, (i - 1) * 32 + 5)
-    modeBtn.BackgroundColor3 = Color3.fromRGB(35, 40, 50)
+    modeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     modeBtn.BorderSizePixel = 0
     modeBtn.Text = mode.name
-    modeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    modeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     modeBtn.Font = Enum.Font.GothamMedium
     modeBtn.TextSize = 11
     modeBtn.ZIndex = 101
@@ -572,8 +635,8 @@ for i, mode in ipairs(GlitchModes) do
     end)
     
     modeBtn.MouseLeave:Connect(function()
-        TweenService:Create(modeBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(35, 40, 50)}):Play()
-        modeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+        TweenService:Create(modeBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(52, 74, 108)}):Play()
+        modeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     end)
 end
 
@@ -586,7 +649,7 @@ end)
 local activateBtn = Instance.new("TextButton")
 activateBtn.Size = UDim2.new(1, -20, 0, 30)
 activateBtn.Position = UDim2.new(0, 10, 0, 72)
-activateBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+activateBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 activateBtn.BorderSizePixel = 0
 activateBtn.Text = "AKTIFKAN GLITCH"
 activateBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -641,7 +704,7 @@ end)
 local speedContainer = Instance.new("Frame")
 speedContainer.Size = UDim2.new(1, -20, 0, 48)
 speedContainer.Position = UDim2.new(0, 10, 0, 107)
-speedContainer.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+speedContainer.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 speedContainer.BorderSizePixel = 0
 speedContainer.Parent = mainFrame
 
@@ -658,7 +721,7 @@ speedLabel.Size = UDim2.new(1, -16, 0, 16)
 speedLabel.Position = UDim2.new(0, 8, 0, 4)
 speedLabel.BackgroundTransparency = 1
 speedLabel.Text = string.format("SPEED GLITCH: X%.1f", Settings["Speed"]) 
-speedLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+speedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 speedLabel.Font = Enum.Font.GothamMedium
 speedLabel.TextSize = 11
 speedLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -667,7 +730,7 @@ speedLabel.Parent = speedContainer
 local sliderBar = Instance.new("Frame")
 sliderBar.Size = UDim2.new(1, -16, 0, 7)
 sliderBar.Position = UDim2.new(0, 8, 0, 28)
-sliderBar.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+sliderBar.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 sliderBar.BorderSizePixel = 0
 sliderBar.Parent = speedContainer
 
@@ -733,7 +796,7 @@ rightLine.Parent = toolsDividerContainer
 local spinBtn = Instance.new("TextButton")
 spinBtn.Size = UDim2.new(0.48, -5, 0, 28)
 spinBtn.Position = UDim2.new(0, 10, 0, 184)
-spinBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+spinBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 spinBtn.BorderSizePixel = 0
 spinBtn.Text = "SPIN"
 spinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -748,7 +811,7 @@ spinCorner.CornerRadius = UDim.new(0, 7)
 local swimBtn = Instance.new("TextButton")
 swimBtn.Size = UDim2.new(0.48, -5, 0, 28)
 swimBtn.Position = UDim2.new(0.52, 0, 0, 184)
-swimBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+swimBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 swimBtn.BorderSizePixel = 0
 swimBtn.Text = "SWIM"
 swimBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -763,7 +826,7 @@ swimCorner.CornerRadius = UDim.new(0, 7)
 local copyHatBtn = Instance.new("TextButton")
 copyHatBtn.Size = UDim2.new(1, -20, 0, 28)
 copyHatBtn.Position = UDim2.new(0, 10, 0, 217)
-copyHatBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+copyHatBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 copyHatBtn.BorderSizePixel = 0
 copyHatBtn.Text = "COPY HAT"
 copyHatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -777,10 +840,10 @@ copyHatCorner.CornerRadius = UDim.new(0, 7)
 -- Update button state based on map
 local function updateCopyHatButton()
     if isInCorrectMap() then
-        copyHatBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+        copyHatBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         copyHatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     else
-        copyHatBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+        copyHatBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         copyHatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
         
     end
@@ -856,7 +919,7 @@ spinBtn.MouseButton1Click:Connect(function()
     else
         isSpinning = false
         spinBtn.Text = "SPIN"
-        spinBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+        spinBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         
         if spinConnection then
             spinConnection:Disconnect()
@@ -942,7 +1005,7 @@ swimBtn.MouseButton1Click:Connect(function()
     if swimming then
         stopSwimming()
         swimBtn.Text = "SWIM"
-        swimBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+        swimBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     else
         startSwimming()
         swimBtn.Text = "SWIM"

@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local function __HannSxthr_Init_Main__()
 local Players           = game:GetService("Players")
 local RunService        = game:GetService("RunService")
@@ -747,7 +810,7 @@ local hannsiexther_WeatherPresets = {
     ["Heavy Rain (Storm)"] = {
         Lighting = { FogColor = Color3.fromRGB(50, 50, 60), FogEnd = 150, OutdoorAmbient = Color3.fromRGB(40, 40, 50), Brightness = 0.2, ClockTime = 12 },
         CC = { TintColor = Color3.fromRGB(150, 150, 180), Contrast = 0.2, Saturation = -0.5 },
-        Particle = { Texture = "rbxasset://textures/particles/sparkles_main.dds", AnchorSize = Vector3.new(260, 1, 260), CameraOffset = Vector3.new(0, 38, -18), Squash = NumberSequence.new(16), Color = ColorSequence.new(Color3.fromRGB(235, 245, 255)), Size = NumberSequence.new(1.25), Rate = 2600, Speed = NumberRange.new(110, 145), Lifetime = NumberRange.new(0.85, 1.25), EmissionDirection = Enum.NormalId.Bottom, Transparency = NumberSequence.new(0), Acceleration = Vector3.new(-18, -75, 0), SpreadAngle = Vector2.new(3, 3), LightEmission = 1 }
+        Particle = { Texture = "rbxasset://textures/particles/sparkles_main.dds", AnchorSize = Vector3.new(260, 1, 260), CameraOffset = Vector3.new(0, 38, -18), Squash = NumberSequence.new(16), Color = ColorSequence.new(Color3.fromRGB(219, 232, 255)), Size = NumberSequence.new(1.25), Rate = 2600, Speed = NumberRange.new(110, 145), Lifetime = NumberRange.new(0.85, 1.25), EmissionDirection = Enum.NormalId.Bottom, Transparency = NumberSequence.new(0), Acceleration = Vector3.new(-18, -75, 0), SpreadAngle = Vector2.new(3, 3), LightEmission = 1 }
     },
     ["Autumn (Musim Gugur)"] = {
         Lighting = { FogColor = Color3.fromRGB(200, 150, 80), FogEnd = 500, OutdoorAmbient = Color3.fromRGB(180, 140, 70), ClockTime = 16.5 },
@@ -757,7 +820,7 @@ local hannsiexther_WeatherPresets = {
     ["Cherry Blossom (Sakura)"] = {
         Lighting = { FogColor = Color3.fromRGB(255, 200, 220), FogEnd = 600, OutdoorAmbient = Color3.fromRGB(255, 180, 200), ClockTime = 9 },
         CC = { TintColor = Color3.fromRGB(255, 230, 240), Saturation = 0.3 },
-        Particle = { Texture = "rbxasset://textures/particles/sparkles_main.dds", AnchorSize = Vector3.new(160, 1, 160), CameraOffset = Vector3.new(0, 25, -18), Squash = NumberSequence.new(1.2), Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 220, 235)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(255, 165, 205)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 120, 180)) }), Size = NumberSequence.new(1.25), Rate = 190, Speed = NumberRange.new(5, 10), Lifetime = NumberRange.new(7, 10), EmissionDirection = Enum.NormalId.Bottom, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-170, 170), Transparency = NumberSequence.new(0), Acceleration = Vector3.new(14, -5, 5), SpreadAngle = Vector2.new(32, 32), LightEmission = 0.55 }
+        Particle = { Texture = "rbxasset://textures/particles/sparkles_main.dds", AnchorSize = Vector3.new(160, 1, 160), CameraOffset = Vector3.new(0, 25, -18), Squash = NumberSequence.new(1.2), Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(219, 232, 255)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(255, 165, 205)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 120, 180)) }), Size = NumberSequence.new(1.25), Rate = 190, Speed = NumberRange.new(5, 10), Lifetime = NumberRange.new(7, 10), EmissionDirection = Enum.NormalId.Bottom, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-170, 170), Transparency = NumberSequence.new(0), Acceleration = Vector3.new(14, -5, 5), SpreadAngle = Vector2.new(32, 32), LightEmission = 0.55 }
     },
     ["Sunset (Golden Hour)"] = {
         Lighting = { FogColor = Color3.fromRGB(255, 120, 50), FogEnd = 1200, OutdoorAmbient = Color3.fromRGB(200, 100, 50), ClockTime = 17.5, Brightness = 1.5 },
@@ -897,7 +960,7 @@ function VD_ApplyWeather(themeName)
             rainSheet.Name = "VD_WeatherRainSheetEmitter"
             rainSheet.Enabled = true
             rainSheet.Texture = "rbxasset://textures/particles/smoke_main.dds"
-            rainSheet.Color = ColorSequence.new(Color3.fromRGB(170, 195, 225))
+            rainSheet.Color = ColorSequence.new(Color3.fromRGB(100, 200, 255))
             rainSheet.Transparency = NumberSequence.new(0.45)
             rainSheet.Size = NumberSequence.new(3.2)
             rainSheet.Squash = NumberSequence.new(7)
@@ -2833,8 +2896,8 @@ local function hannsiexther_ToFRefreshTargetButtons()
         if btn and btn.Parent then
             local active = modeName == (VD.TOF_TargetMode or "Killer")
             local colors = modes[modeName]
-            btn.BackgroundColor3 = active and colors[1] or Color3.fromRGB(30, 32, 40)
-            btn.TextColor3 = active and colors[2] or Color3.fromRGB(155, 160, 175)
+            btn.BackgroundColor3 = active and colors[1] or Color3.fromRGB(52, 74, 108)
+            btn.TextColor3 = active and colors[2] or Color3.fromRGB(255, 255, 255)
         end
     end
 end
@@ -2864,19 +2927,19 @@ local function hannsiexther_ToFCreateTargetSelectorUI()
     frame.Name = "Main"
     frame.Size = UDim2.new(0, 180, 0, 126)
     frame.Position = hannsiexther_ToFState.SavedUIPos
-    frame.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+    frame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     frame.BorderSizePixel = 0
     frame.Active = true
     frame.Parent = gui
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
 
     local stroke = Instance.new("UIStroke", frame)
-    stroke.Color = Color3.fromRGB(96, 72, 160)
+    stroke.Color = Color3.fromRGB(70, 130, 255)
     stroke.Thickness = 1
 
     local header = Instance.new("Frame")
     header.Size = UDim2.new(1, 0, 0, 28)
-    header.BackgroundColor3 = Color3.fromRGB(24, 26, 34)
+    header.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     header.BorderSizePixel = 0
     header.Parent = frame
     Instance.new("UICorner", header).CornerRadius = UDim.new(0, 8)
@@ -2884,14 +2947,14 @@ local function hannsiexther_ToFCreateTargetSelectorUI()
     local headerFix = Instance.new("Frame")
     headerFix.Size = UDim2.new(1, 0, 0, 10)
     headerFix.Position = UDim2.new(0, 0, 1, -10)
-    headerFix.BackgroundColor3 = Color3.fromRGB(24, 26, 34)
+    headerFix.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     headerFix.BorderSizePixel = 0
     headerFix.Parent = header
 
     local headerDiv = Instance.new("Frame")
     headerDiv.Size = UDim2.new(1, 0, 0, 1)
     headerDiv.Position = UDim2.new(0, 0, 1, -1)
-    headerDiv.BackgroundColor3 = Color3.fromRGB(48, 42, 72)
+    headerDiv.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     headerDiv.BorderSizePixel = 0
     headerDiv.Parent = header
 
@@ -2905,7 +2968,7 @@ local function hannsiexther_ToFCreateTargetSelectorUI()
     minimizeBtn.Position = UDim2.new(1, -30, 0, 0)
     minimizeBtn.BackgroundTransparency = 1
     minimizeBtn.Text = "-"
-    minimizeBtn.TextColor3 = Color3.fromRGB(185, 190, 205)
+    minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     minimizeBtn.Font = Enum.Font.GothamBold
     minimizeBtn.TextSize = 14
     minimizeBtn.Parent = header
@@ -2915,7 +2978,7 @@ local function hannsiexther_ToFCreateTargetSelectorUI()
     headerLbl.Position = UDim2.new(0, 10, 0, 0)
     headerLbl.BackgroundTransparency = 1
     headerLbl.Text = "TOF TARGET MODE"
-    headerLbl.TextColor3 = Color3.fromRGB(210, 215, 230)
+    headerLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
     headerLbl.Font = Enum.Font.GothamBold
     headerLbl.TextSize = 10
     headerLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -3309,7 +3372,7 @@ local function hannsiexther_UpdateHookCounter(enabled)
                                 customLabel.Name = labelName
                                 customLabel.Size = UDim2.new(1, 0, 0.35, 0)
                                 customLabel.Position = UDim2.new(0, 0, 0.65, 0)
-                                customLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+                                customLabel.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
                                 customLabel.BackgroundTransparency = 0.5
                                 customLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
                                 customLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
@@ -3434,14 +3497,14 @@ local function hannsiexther_CreatePingFPSGui()
     frame.Name = "Main"
     frame.Size = UDim2.new(0, 118, 0, 44)
     frame.Position = UDim2.new(0, 12, 0, 120)
-    frame.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+    frame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     frame.BackgroundTransparency = 0.1
     frame.BorderSizePixel = 0
     frame.Parent = sg
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
 
     local stroke = Instance.new("UIStroke", frame)
-    stroke.Color = Color3.fromRGB(96, 72, 160)
+    stroke.Color = Color3.fromRGB(70, 130, 255)
     stroke.Thickness = 1
 
     local label = Instance.new("TextLabel")
@@ -3451,7 +3514,7 @@ local function hannsiexther_CreatePingFPSGui()
     label.BackgroundTransparency = 1
     label.Font = Enum.Font.GothamBold
     label.TextSize = 13
-    label.TextColor3 = Color3.fromRGB(230, 235, 245)
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.TextYAlignment = Enum.TextYAlignment.Center
     label.Text = "PING: --ms\nFPS: --"
@@ -3614,7 +3677,7 @@ local function hannsiexther_UpdateFlashlightLaser(originPos, targetPos)
         laser.CanTouch = false
         laser.CastShadow = false
         laser.Material = Enum.Material.Neon
-        laser.Color = Color3.fromRGB(80, 220, 255)
+        laser.Color = Color3.fromRGB(100, 200, 255)
         laser.Transparency = 0
         laser.Parent = workspace
         hannsiexther_FlashlightAimState.LaserBeam = laser
@@ -6233,7 +6296,7 @@ function setupFakeParryBtn()
     FakeParryData.Button.Size = UDim2.new(0, 60, 0, 60)
     FakeParryData.Button.Position = UDim2.new(0.3, 0, 0.75, 0)
     FakeParryData.Button.AnchorPoint = Vector2.new(0.5, 0.5)
-    FakeParryData.Button.BackgroundColor3 = Color3.fromRGB(20, 0, 30)
+    FakeParryData.Button.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
     FakeParryData.Button.BackgroundTransparency = 0.15
     FakeParryData.Button.AutoButtonColor = true
     if type(VD) == "table" then FakeParryData.Button.Visible = VD.SURV_FakeParry else FakeParryData.Button.Visible = false end
@@ -6242,14 +6305,14 @@ function setupFakeParryBtn()
     Instance.new("UICorner", FakeParryData.Button).CornerRadius = UDim.new(1, 0)
     
     local s = Instance.new("UIStroke", FakeParryData.Button)
-    s.Color = Color3.fromRGB(150, 70, 255)
+    s.Color = Color3.fromRGB(70, 130, 255)
     s.Thickness = 2; s.Transparency = 0.2
     
     local lbl = Instance.new("TextLabel", FakeParryData.Button)
     lbl.Size = UDim2.new(1, 0, 1, 0)
     lbl.BackgroundTransparency = 1
     lbl.Text = "FAKE\nPARRY"
-    lbl.TextColor3 = Color3.fromRGB(200, 150, 255)
+    lbl.TextColor3 = Color3.fromRGB(100, 200, 255)
     lbl.TextScaled = true
     lbl.Font = Enum.Font.GothamBlack
     lbl.ZIndex = 11
@@ -6353,7 +6416,7 @@ function VD_ToggleFakeGen()
             getgenv().hannsiexther_FakeGenTrack = nil
         end
         if FakeGenData.Button then
-            FakeGenData.Button.BackgroundColor3 = Color3.fromRGB(20, 30, 0)
+            FakeGenData.Button.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         end
         return
     end
@@ -6362,7 +6425,7 @@ function VD_ToggleFakeGen()
         pcall(function() getgenv().hannsiexther_FakeGenTrack:Stop() end)
         getgenv().hannsiexther_FakeGenTrack = nil
         if FakeGenData.Button then
-            FakeGenData.Button.BackgroundColor3 = Color3.fromRGB(20, 30, 0)
+            FakeGenData.Button.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         end
     else
         pcall(function()
@@ -6410,7 +6473,7 @@ function setupFakeGenBtn()
     FakeGenData.Button.Size = UDim2.new(0, 60, 0, 60)
     FakeGenData.Button.Position = UDim2.new(0.4, 0, 0.75, 0)
     FakeGenData.Button.AnchorPoint = Vector2.new(0.5, 0.5)
-    FakeGenData.Button.BackgroundColor3 = Color3.fromRGB(20, 30, 0)
+    FakeGenData.Button.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     FakeGenData.Button.BackgroundTransparency = 0.15
     FakeGenData.Button.AutoButtonColor = true
     if type(VD) == "table" then FakeGenData.Button.Visible = VD.SURV_FakeGen else FakeGenData.Button.Visible = false end
@@ -7621,7 +7684,7 @@ local VD_MoonwalkState = {
 function VD_RefreshMoonwalkButton()
     local btn = VD_MoonwalkState.Button
     if not (btn and btn.Parent) then return end
-    btn.BackgroundColor3 = VD.Moonwalk and Color3.fromRGB(35, 185, 95) or Color3.fromRGB(20, 0, 30)
+    btn.BackgroundColor3 = VD.Moonwalk and Color3.fromRGB(35, 185, 95) or Color3.fromRGB(30, 44, 68)
     local label = VD_MoonwalkState.ButtonLabel
     if label and label.Parent then
         label.Text = VD.Moonwalk and "ON" or "OFF"
@@ -7671,7 +7734,7 @@ function VD_CreateMoonwalkButton()
     btn.Size = UDim2.new(0, 60, 0, 60)
     btn.Position = UDim2.new(0.88, 0, 0.43, 0)
     btn.AnchorPoint = Vector2.new(0.5, 0.5)
-    btn.BackgroundColor3 = Color3.fromRGB(20, 0, 30)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
     btn.BackgroundTransparency = 0.15
     btn.BorderSizePixel = 0
     btn.AutoButtonColor = true
@@ -7848,7 +7911,7 @@ end
 local function VD_RefreshAimLockButton()
     local btn = VD_AimLockState.Button
     if not (btn and btn.Parent) then return end
-    btn.BackgroundColor3 = VD_AimLockState.Active and Color3.fromRGB(185, 50, 50) or Color3.fromRGB(20, 0, 30)
+    btn.BackgroundColor3 = VD_AimLockState.Active and Color3.fromRGB(185, 50, 50) or Color3.fromRGB(30, 44, 68)
     local label = VD_AimLockState.ButtonLabel
     if label and label.Parent then
         label.Text = VD_AimLockState.Active and "ON" or "OFF"
@@ -7901,7 +7964,7 @@ local function VD_CreateAimLockButton()
     btn.Size = UDim2.new(0, 60, 0, 60)
     btn.Position = UDim2.new(0.88, 0, 0.55, 0)
     btn.AnchorPoint = Vector2.new(0.5, 0.5)
-    btn.BackgroundColor3 = Color3.fromRGB(20, 0, 30)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
     btn.BackgroundTransparency = 0.15
     btn.BorderSizePixel = 0
     btn.AutoButtonColor = true
@@ -8300,7 +8363,7 @@ local RADAR_COLORS = {
     Gate = Color3.fromRGB(100, 200, 255),
     Pallet = Color3.fromRGB(53, 189, 166),
     Hook = Color3.fromRGB(252, 116, 116),
-    Window = Color3.fromRGB(80, 160, 255),
+    Window = Color3.fromRGB(70, 130, 255),
     Zombie = Color3.fromRGB(150, 255, 50)
 }
 
@@ -8335,7 +8398,7 @@ function CreateRadarGUI()
     radarFrame.Name = "RadarFrame"
     radarFrame.Size = UDim2.new(0, VD.RADAR_Size, 0, VD.RADAR_Size)
     radarFrame.Position = UDim2.new(0, 10, 0, 120)
-    radarFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    radarFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
     radarFrame.BackgroundTransparency = 1 - VD.RADAR_Transparency
     radarFrame.BorderSizePixel = 0
     radarFrame.Active = true
@@ -8363,14 +8426,14 @@ function CreateRadarGUI()
     local crossH = Instance.new("Frame")
     crossH.Size = UDim2.new(1, -40, 0, 1)
     crossH.Position = UDim2.new(0, 20, 0.5, 0)
-    crossH.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    crossH.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     crossH.BorderSizePixel = 0
     crossH.Parent = radarFrame
     
     local crossV = Instance.new("Frame")
     crossV.Size = UDim2.new(0, 1, 1, -40)
     crossV.Position = UDim2.new(0.5, 0, 0, 20)
-    crossV.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    crossV.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     crossV.BorderSizePixel = 0
     crossV.Parent = radarFrame
     
@@ -8391,7 +8454,7 @@ function CreateRadarGUI()
     rangeText.Position = UDim2.new(0, 0, 1, -14)
     rangeText.BackgroundTransparency = 1
     rangeText.Text = "Range: ".. VD.RADAR_Range.. "m"
-    rangeText.TextColor3 = Color3.fromRGB(200, 200, 200)
+    rangeText.TextColor3 = Color3.fromRGB(255, 255, 255)
     rangeText.Font = Enum.Font.SourceSans
     rangeText.TextSize = 10
     rangeText.Parent = radarFrame
@@ -9873,7 +9936,7 @@ function hannsiexther_UpdateCureFlaskLaser()
             laser.CanTouch = false
             laser.CastShadow = false
             laser.Material = Enum.Material.Neon
-            laser.Color = Color3.fromRGB(0, 100, 255)
+            laser.Color = Color3.fromRGB(70, 130, 255)
             laser.Transparency = 0
             laser.Parent = workspace
             getgenv().hannsiexther_CureFlaskLaserPart = laser
@@ -10950,7 +11013,7 @@ function SetupSpectatorCounter()
     frame.Name = "CounterFrame"
     frame.Size = UDim2.new(0, 88, 0, 28)
     frame.Position = UDim2.new(0.02, 0, 0.1, 0)
-    frame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+    frame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     frame.BackgroundTransparency = 0.18
     frame.BorderSizePixel = 0
     frame.Parent = sg
@@ -10975,7 +11038,7 @@ function SetupSpectatorCounter()
     icon.Size = UDim2.new(0, 18, 0, 18)
     icon.BackgroundTransparency = 1
     icon.Image = "rbxassetid://13321848320"
-    icon.ImageColor3 = Color3.fromRGB(205, 185, 255)
+    icon.ImageColor3 = Color3.fromRGB(100, 200, 255)
     icon.Parent = frame
 
     local label = Instance.new("TextLabel")
@@ -10984,7 +11047,7 @@ function SetupSpectatorCounter()
     label.BackgroundTransparency = 1
     label.Font = Enum.Font.GothamBold
     label.Text = "0"
-    label.TextColor3 = Color3.fromRGB(240, 240, 240)
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
     label.TextSize = 15
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = frame
@@ -11936,7 +11999,7 @@ function setupSpearAimbotBtn()
     SpearBtnData.Button.Size = UDim2.new(0, 65, 0, 65)
     SpearBtnData.Button.Position = UDim2.new(0.15, 0, 0.75, 0)
     SpearBtnData.Button.AnchorPoint = Vector2.new(0.5, 0.5)
-    SpearBtnData.Button.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
+    SpearBtnData.Button.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
     SpearBtnData.Button.BackgroundTransparency = 0.15
     SpearBtnData.Button.AutoButtonColor = true
     SpearBtnData.Button.Text = "SPEAR\nAIM"
@@ -11959,7 +12022,7 @@ function setupSpearAimbotBtn()
     lockBtn.Size = UDim2.new(0, 22, 0, 22)
     lockBtn.Position = UDim2.new(1, -5, 0, -5)
     lockBtn.AnchorPoint = Vector2.new(1, 0)
-    lockBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    lockBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     lockBtn.BackgroundTransparency = 0.3
     lockBtn.Text = "L"
     lockBtn.TextSize = 10
@@ -11972,7 +12035,7 @@ function setupSpearAimbotBtn()
     lockBtn.MouseButton1Click:Connect(function()
         SpearBtnData.DragLocked = not SpearBtnData.DragLocked
         lockBtn.Text = SpearBtnData.DragLocked and "X" or "L"
-        lockBtn.BackgroundColor3 = SpearBtnData.DragLocked and Color3.fromRGB(200, 50, 50) or Color3.fromRGB(60, 60, 60)
+        lockBtn.BackgroundColor3 = SpearBtnData.DragLocked and Color3.fromRGB(200, 50, 50) or Color3.fromRGB(64, 88, 128)
     end)
 
     -- Target label (nampilin nama target aktif / "AUTO"), muncul di atas tombol utama
@@ -11983,7 +12046,7 @@ function setupSpearAimbotBtn()
     targetLabel.AnchorPoint = Vector2.new(0.5, 0)
     targetLabel.BackgroundTransparency = 1
     targetLabel.Text = "AUTO"
-    targetLabel.TextColor3 = Color3.fromRGB(255, 220, 220)
+    targetLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
     targetLabel.TextSize = 12
     targetLabel.Font = Enum.Font.GothamBold
     targetLabel.TextTruncate = Enum.TextTruncate.AtEnd
@@ -11998,7 +12061,7 @@ function setupSpearAimbotBtn()
     leftArrow.Size = UDim2.new(0, 28, 0, 28)
     leftArrow.Position = UDim2.new(0, -34, 0.5, 0)
     leftArrow.AnchorPoint = Vector2.new(0.5, 0.5)
-    leftArrow.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
+    leftArrow.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
     leftArrow.BackgroundTransparency = 0.15
     leftArrow.Text = "<"
     leftArrow.TextColor3 = Color3.fromRGB(255, 150, 150)
@@ -12023,7 +12086,7 @@ function setupSpearAimbotBtn()
     rightArrow.Size = UDim2.new(0, 28, 0, 28)
     rightArrow.Position = UDim2.new(1, 34, 0.5, 0)
     rightArrow.AnchorPoint = Vector2.new(0.5, 0.5)
-    rightArrow.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
+    rightArrow.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
     rightArrow.BackgroundTransparency = 0.15
     rightArrow.Text = ">"
     rightArrow.TextColor3 = Color3.fromRGB(255, 150, 150)
@@ -12072,12 +12135,12 @@ function setupSpearAimbotBtn()
     SpearBtnData.Button.MouseButton1Click:Connect(function()
         SpearBtnData.Active = not SpearBtnData.Active
         if SpearBtnData.Active then
-            SpearBtnData.Button.BackgroundColor3 = Color3.fromRGB(10, 40, 10)
+            SpearBtnData.Button.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
             SpearBtnData.Button.TextColor3 = Color3.fromRGB(80, 255, 120)
             spearStk.Color = Color3.fromRGB(80, 255, 120)
             pcall(VD_Notify, "Spear Aimbot", "Spear Aimbot AKTIF!", 3)
         else
-            SpearBtnData.Button.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
+            SpearBtnData.Button.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
             SpearBtnData.Button.TextColor3 = Color3.fromRGB(255, 100, 100)
             spearStk.Color = Color3.fromRGB(255, 80, 80)
             pcall(VD_Notify, "Spear Aimbot", "Spear Aimbot NONAKTIF", 3)

@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- Player Teleport GUI Script - Modern Dark Theme
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
@@ -14,7 +77,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 240, 0, 320)
 MainFrame.Position = UDim2.new(0.5, -120, 0.5, -160)
-MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MainFrame.BackgroundTransparency = 0
 MainFrame.BorderSizePixel = 0
 MainFrame.Parent = ScreenGui
@@ -33,7 +96,7 @@ MainStroke.Parent = MainFrame
 local TopBar = Instance.new("Frame")
 TopBar.Name = "TopBar"
 TopBar.Size = UDim2.new(1, 0, 0, 40)
-TopBar.BackgroundColor3 = Color3.fromRGB(22, 22, 30)
+TopBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TopBar.BackgroundTransparency = 0
 TopBar.BorderSizePixel = 0
 TopBar.Parent = MainFrame
@@ -45,7 +108,7 @@ TopCorner.Parent = TopBar
 local TopBarBottom = Instance.new("Frame")
 TopBarBottom.Size = UDim2.new(1, 0, 0, 12)
 TopBarBottom.Position = UDim2.new(0, 0, 1, -12)
-TopBarBottom.BackgroundColor3 = Color3.fromRGB(22, 22, 30)
+TopBarBottom.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TopBarBottom.BackgroundTransparency = 0
 TopBarBottom.BorderSizePixel = 0
 TopBarBottom.Parent = TopBar
@@ -100,13 +163,13 @@ local SearchBox = Instance.new("TextBox")
 SearchBox.Name = "SearchBox"
 SearchBox.Size = UDim2.new(1, -20, 0, 32)
 SearchBox.Position = UDim2.new(0, 10, 0, 50)
-SearchBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+SearchBox.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 SearchBox.BackgroundTransparency = 0
 SearchBox.BorderSizePixel = 0
 SearchBox.PlaceholderText = "Cari player..."
 SearchBox.Text = ""
-SearchBox.TextColor3 = Color3.fromRGB(220, 220, 220)
-SearchBox.PlaceholderColor3 = Color3.fromRGB(120, 120, 130)
+SearchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SearchBox.PlaceholderColor3 = Color3.fromRGB(110, 135, 175)
 SearchBox.TextSize = 13
 SearchBox.Font = Enum.Font.Gotham
 SearchBox.Parent = MainFrame
@@ -120,7 +183,7 @@ local ListFrame = Instance.new("ScrollingFrame")
 ListFrame.Name = "ListFrame"
 ListFrame.Size = UDim2.new(1, -20, 1, -95)
 ListFrame.Position = UDim2.new(0, 10, 0, 87)
-ListFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 30)
+ListFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 ListFrame.BackgroundTransparency = 0
 ListFrame.BorderSizePixel = 0
 ListFrame.ScrollBarThickness = 4
@@ -141,7 +204,7 @@ local MinimizedButton = Instance.new("TextButton")
 MinimizedButton.Name = "MinimizedButton"
 MinimizedButton.Size = UDim2.new(0, 41, 0, 41)
 MinimizedButton.Position = UDim2.new(1, -60, 0.5, -19)
-MinimizedButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MinimizedButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MinimizedButton.Text = "⚡"
 MinimizedButton.TextColor3 = Color3.fromRGB(70, 130, 255)
 MinimizedButton.TextSize = 20
@@ -212,7 +275,7 @@ local function updatePlayerList()
                 local PlayerButton = Instance.new("TextButton")
                 PlayerButton.Name = player.Name
                 PlayerButton.Size = UDim2.new(1, -10, 0, 40)
-                PlayerButton.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+                PlayerButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
                 PlayerButton.BackgroundTransparency = 0
                 PlayerButton.Text = ""
                 PlayerButton.Parent = ListFrame
@@ -226,7 +289,7 @@ local function updatePlayerList()
                 Avatar.Name = "Avatar"
                 Avatar.Size = UDim2.new(0, 30, 0, 30)
                 Avatar.Position = UDim2.new(0, 5, 0.5, -15)
-                Avatar.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+                Avatar.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
                 Avatar.BorderSizePixel = 0
                 Avatar.Image = "https://www.roblox.com/headshot-thumbnail/image?userId="..player.UserId.."&width=48&height=48&format=png"
                 Avatar.Parent = PlayerButton
@@ -241,7 +304,7 @@ local function updatePlayerList()
                 NameLabel.Position = UDim2.new(0, 40, 0, 0)
                 NameLabel.BackgroundTransparency = 1
                 NameLabel.Text = player.DisplayName .. " (@" .. player.Name .. ")"
-                NameLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+                NameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
                 NameLabel.TextSize = 12
                 NameLabel.Font = Enum.Font.Gotham
                 NameLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -251,15 +314,15 @@ local function updatePlayerList()
                     teleportToPlayer(player)
                     PlayerButton.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
                     wait(0.3)
-                    PlayerButton.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+                    PlayerButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
                 end)
                 
                 PlayerButton.MouseEnter:Connect(function()
-                    PlayerButton.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
+                    PlayerButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
                 end)
                 
                 PlayerButton.MouseLeave:Connect(function()
-                    PlayerButton.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+                    PlayerButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
                 end)
             end
         end
@@ -301,7 +364,7 @@ CloseButton.MouseLeave:Connect(function()
 end)
 
 MinimizeButton.MouseEnter:Connect(function()
-    MinimizeButton.BackgroundColor3 = Color3.fromRGB(90, 150, 255)
+    MinimizeButton.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 end)
 
 MinimizeButton.MouseLeave:Connect(function()

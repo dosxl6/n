@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- Heavy Winds 2 GUI Script
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -36,7 +99,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 260, 0, 215)
 MainFrame.Position = UDim2.new(0.5, -130, 0.5, -107.5)
-MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+MainFrame.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -57,7 +120,7 @@ MainStroke.Parent = MainFrame
 local TitleBar = Instance.new("Frame")
 TitleBar.Name = "TitleBar"
 TitleBar.Size = UDim2.new(1, 0, 0, 36)
-TitleBar.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+TitleBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TitleBar.BorderSizePixel = 0
 TitleBar.Parent = MainFrame
 
@@ -83,7 +146,7 @@ local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Name = "MinimizeBtn"
 MinimizeBtn.Size = UDim2.new(0, 30, 0, 26)
 MinimizeBtn.Position = UDim2.new(1, -63, 0, 5)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MinimizeBtn.BorderSizePixel = 0
 MinimizeBtn.Text = "–"
 MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -125,7 +188,7 @@ local ToggleBtn = Instance.new("TextButton")
 ToggleBtn.Name = "ToggleBtn"
 ToggleBtn.Size = UDim2.new(1, 0, 0, 36)
 ToggleBtn.Position = UDim2.new(0, 0, 0, 0)
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 ToggleBtn.BorderSizePixel = 0
 ToggleBtn.Text = "AKTIFKAN"
 ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -144,7 +207,7 @@ SizeLabel.Size = UDim2.new(1, 0, 0, 20)
 SizeLabel.Position = UDim2.new(0, 0, 0, 46)
 SizeLabel.BackgroundTransparency = 1
 SizeLabel.Text = "Radius: " .. ts
-SizeLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SizeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 SizeLabel.TextSize = 12
 SizeLabel.Font = Enum.Font.GothamSemibold
 SizeLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -155,7 +218,7 @@ local SizeSliderBg = Instance.new("Frame")
 SizeSliderBg.Name = "SizeSliderBg"
 SizeSliderBg.Size = UDim2.new(0.6, 0, 0, 8)  -- Increased from 4 to 8
 SizeSliderBg.Position = UDim2.new(0, 0, 0, 70)
-SizeSliderBg.BackgroundColor3 = Color3.fromRGB(50, 50, 55)
+SizeSliderBg.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 SizeSliderBg.BorderSizePixel = 0
 SizeSliderBg.Parent = ContentFrame
 
@@ -179,7 +242,7 @@ local SizeTextBox = Instance.new("TextBox")
 SizeTextBox.Name = "SizeTextBox"
 SizeTextBox.Size = UDim2.new(0.35, 0, 0, 26)
 SizeTextBox.Position = UDim2.new(0.63, 0, 0, 64)
-SizeTextBox.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+SizeTextBox.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 SizeTextBox.BorderSizePixel = 0
 SizeTextBox.Text = tostring(ts)
 SizeTextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -200,7 +263,7 @@ SpeedLabel.Size = UDim2.new(1, 0, 0, 20)
 SpeedLabel.Position = UDim2.new(0, 0, 0, 100)
 SpeedLabel.BackgroundTransparency = 1
 SpeedLabel.Text = "Speed: " .. ss
-SpeedLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SpeedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 SpeedLabel.TextSize = 12
 SpeedLabel.Font = Enum.Font.GothamSemibold
 SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -211,7 +274,7 @@ local SpeedSliderBg = Instance.new("Frame")
 SpeedSliderBg.Name = "SpeedSliderBg"
 SpeedSliderBg.Size = UDim2.new(0.6, 0, 0, 8)  -- Increased from 4 to 8
 SpeedSliderBg.Position = UDim2.new(0, 0, 0, 124)
-SpeedSliderBg.BackgroundColor3 = Color3.fromRGB(50, 50, 55)
+SpeedSliderBg.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 SpeedSliderBg.BorderSizePixel = 0
 SpeedSliderBg.Parent = ContentFrame
 
@@ -235,7 +298,7 @@ local SpeedTextBox = Instance.new("TextBox")
 SpeedTextBox.Name = "SpeedTextBox"
 SpeedTextBox.Size = UDim2.new(0.35, 0, 0, 26)
 SpeedTextBox.Position = UDim2.new(0.63, 0, 0, 118)
-SpeedTextBox.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+SpeedTextBox.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 SpeedTextBox.BorderSizePixel = 0
 SpeedTextBox.Text = tostring(ss)
 SpeedTextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -254,7 +317,7 @@ local FloatingBtn = Instance.new("TextButton")
 FloatingBtn.Name = "FloatingBtn"
 FloatingBtn.Size = UDim2.new(0, 41, 0, 41)
 FloatingBtn.Position = UDim2.new(0, 15, 0, 60)
-FloatingBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FloatingBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 FloatingBtn.BorderSizePixel = 0
 FloatingBtn.Text = "🌪️"
 FloatingBtn.TextSize = 20

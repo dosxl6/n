@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
@@ -68,13 +131,13 @@ local State = {
 --==================================================
 
 local COLORS = {
-    Background = Color3.fromRGB(18, 18, 22),
-    Surface = Color3.fromRGB(25, 25, 30),
-    Surface2 = Color3.fromRGB(30, 30, 35),
+    Background = Color3.fromRGB(43, 62, 91),
+    Surface = Color3.fromRGB(43, 62, 91),
+    Surface2 = Color3.fromRGB(52, 74, 108),
     Hover = Color3.fromRGB(40, 40, 45),
 
     Primary = Color3.fromRGB(70, 130, 255),
-    PrimaryHover = Color3.fromRGB(90, 150, 255),
+    PrimaryHover = Color3.fromRGB(70, 130, 255),
 
     White = Color3.fromRGB(255, 255, 255),
     Gray = Color3.fromRGB(120, 120, 120),
@@ -812,7 +875,7 @@ local function updatePlayerList()
         AvatarImage.Name = "AvatarImage"
         AvatarImage.Size = UDim2.new(0, 32, 0, 32)
         AvatarImage.Position = UDim2.new(0, 4, 0, 4)
-        AvatarImage.BackgroundColor3 = Color3.fromRGB(50, 50, 55)
+        AvatarImage.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
         AvatarImage.BorderSizePixel = 0
         AvatarImage.Image =
             "rbxthumb://type=AvatarHeadShot&id="

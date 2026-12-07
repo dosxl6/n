@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -30,7 +93,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 280, 0, 220)
 MainFrame.Position = UDim2.new(0.5, -140, 0.5, -110)
-MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 25)
+MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -49,7 +112,7 @@ MainStroke.Parent = MainFrame
 local Header = Instance.new("Frame")
 Header.Name = "Header"
 Header.Size = UDim2.new(1, 0, 0, 50)
-Header.BackgroundColor3 = Color3.fromRGB(22, 22, 32)
+Header.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 Header.BorderSizePixel = 0
 Header.Parent = MainFrame
 
@@ -60,7 +123,7 @@ HeaderCorner.Parent = Header
 local HeaderFix = Instance.new("Frame")
 HeaderFix.Size = UDim2.new(1, 0, 0, 16)
 HeaderFix.Position = UDim2.new(0, 0, 1, -16)
-HeaderFix.BackgroundColor3 = Color3.fromRGB(22, 22, 32)
+HeaderFix.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 HeaderFix.BorderSizePixel = 0
 HeaderFix.Parent = Header
 
@@ -119,7 +182,7 @@ Content.Parent = MainFrame
 local InfoCard = Instance.new("Frame")
 InfoCard.Name = "InfoCard"
 InfoCard.Size = UDim2.new(1, 0, 0, 50)
-InfoCard.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+InfoCard.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 InfoCard.BorderSizePixel = 0
 InfoCard.Parent = Content
 
@@ -132,7 +195,7 @@ InfoText.Size = UDim2.new(1, -20, 1, -10)
 InfoText.Position = UDim2.new(0, 10, 0, 5)
 InfoText.BackgroundTransparency = 1
 InfoText.Text = "UNTUK MEMBALIKKAN GRAPHICS\nSILAHKAN UNTUK KLIK RE-JOIN\nMade By Siexther"
-InfoText.TextColor3 = Color3.fromRGB(170, 180, 200)
+InfoText.TextColor3 = Color3.fromRGB(255, 255, 255)
 InfoText.TextSize = 11
 InfoText.Font = Enum.Font.Gotham
 InfoText.TextWrapped = true
@@ -161,7 +224,7 @@ local StatusIndicator = Instance.new("Frame")
 StatusIndicator.Name = "StatusIndicator"
 StatusIndicator.Size = UDim2.new(0, 10, 0, 10)
 StatusIndicator.Position = UDim2.new(0, 12, 0.5, -5)
-StatusIndicator.BackgroundColor3 = Color3.fromRGB(150, 150, 160)
+StatusIndicator.BackgroundColor3 = Color3.fromRGB(110, 135, 175)
 StatusIndicator.BorderSizePixel = 0
 StatusIndicator.Parent = ApplyBtn
 
@@ -174,7 +237,7 @@ local RejoinBtn = Instance.new("TextButton")
 RejoinBtn.Name = "RejoinBtn"
 RejoinBtn.Size = UDim2.new(1, 0, 0, 40)
 RejoinBtn.Position = UDim2.new(0, 0, 0, 116)
-RejoinBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 40)
+RejoinBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 RejoinBtn.Text = "REJOIN SERVER"
 RejoinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 RejoinBtn.TextSize = 13

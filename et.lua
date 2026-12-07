@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 
 local ScriptVersion = 5.55
@@ -265,11 +328,11 @@ local function SaveData(Type)
 	end
 end
 
-local BgColor = Color3.fromRGB(137, 165, 255)
-local ScrollBgColor = Color3.fromRGB(240, 255, 255)
+local BgColor = Color3.fromRGB(100, 200, 255)
+local ScrollBgColor = Color3.fromRGB(219, 232, 255)
 local UiButColor = Color3.new(0, 0, 0) -- Color of GUI's buttons and Texts
 local TextBgColor = Color3.fromRGB(255, 255, 255)
-local ButtonCol = Color3.fromRGB(192, 191, 211) -- R6 Button Color
+local ButtonCol = Color3.fromRGB(219, 232, 255) -- R6 Button Color
 local ButtonSelectCol = Color3.fromRGB(255, 255, 255) -- R6 Button lighter color (idk how to make it just darker BgColor yet)
 
 --Restart Values
@@ -510,32 +573,32 @@ local function CreateGui()
 
 	if Theme == "LightOrange" then
 		BgColor = Color3.fromRGB(255, 171, 35)
-		ScrollBgColor = Color3.fromRGB(240, 255, 255)
+		ScrollBgColor = Color3.fromRGB(219, 232, 255)
 		UiButColor = Color3.new(0, 0, 0)
 		TextBgColor = Color3.fromRGB(255, 255, 255)
-		ButtonCol = Color3.fromRGB(192, 191, 211)
+		ButtonCol = Color3.fromRGB(219, 232, 255)
 		ButtonSelectCol = Color3.fromRGB(255, 255, 255)
 	elseif Theme == "LightPurple" then
-		BgColor = Color3.fromRGB(137, 165, 255)
-		ScrollBgColor = Color3.fromRGB(240, 255, 255)
+		BgColor = Color3.fromRGB(100, 200, 255)
+		ScrollBgColor = Color3.fromRGB(219, 232, 255)
 		UiButColor = Color3.new(0, 0, 0)
 		TextBgColor = Color3.fromRGB(255, 255, 255)
-		ButtonCol = Color3.fromRGB(192, 191, 211)
+		ButtonCol = Color3.fromRGB(219, 232, 255)
 		ButtonSelectCol = Color3.fromRGB(255, 255, 255)
 	elseif Theme == "LightYellow" then
 		BgColor = Color3.fromRGB(255, 250, 112)
-		ScrollBgColor = Color3.fromRGB(240, 255, 255)
+		ScrollBgColor = Color3.fromRGB(219, 232, 255)
 		UiButColor = Color3.new(0, 0, 0)
 		TextBgColor = Color3.fromRGB(255, 255, 255)
-		ButtonCol = Color3.fromRGB(192, 191, 211)
+		ButtonCol = Color3.fromRGB(219, 232, 255)
 		ButtonSelectCol = Color3.fromRGB(255, 255, 255)
 	elseif Theme == "Black" then
-		BgColor = Color3.fromRGB(65, 65, 65)
-		ScrollBgColor = Color3.fromRGB(20, 20, 20)
+		BgColor = Color3.fromRGB(84, 110, 152)
+		ScrollBgColor = Color3.fromRGB(43, 62, 91)
 		UiButColor = Color3.new(1, 1, 1)
-		TextBgColor = Color3.fromRGB(30, 30, 30)
-		ButtonCol = Color3.fromRGB(65, 65, 65)
-		ButtonSelectCol = Color3.fromRGB(129, 129, 129)
+		TextBgColor = Color3.fromRGB(52, 74, 108)
+		ButtonCol = Color3.fromRGB(84, 110, 152)
+		ButtonSelectCol = Color3.fromRGB(110, 135, 175)
 	end
 
 	local function AddVPF()
@@ -545,7 +608,7 @@ local function CreateGui()
 		ViewportFrame.BackgroundTransparency = 1
 		ViewportFrame.Size = UDim2.new(0, 225, 0, 285)
 		ViewportFrame.Position = UDim2.new(1, 10, 0.5, 0)
-		ViewportFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+		ViewportFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 		ViewportFrame.Ambient = Color3.fromRGB(175, 175, 175)
 		ViewportFrame.LightColor = Color3.fromRGB(208, 208, 208)
 		local UICorner = Instance.new("UICorner")
@@ -608,7 +671,7 @@ local function CreateGui()
 			TextLabel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 			TextLabel.AutomaticSize = Enum.AutomaticSize.XY
 			TextLabel.Size = UDim2.new(0, 5, 0, 17)
-			TextLabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			TextLabel.BorderColor3 = Color3.fromRGB(30, 44, 68)
 			TextLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
 			TextLabel.TextSize = 17
 			TextLabel.TextWrapped = true
@@ -1247,7 +1310,7 @@ local function CreateGui()
 		local VPFActive = false
 		local function ShowHoldPreview()
 			if not AnimLoaded then return end
-			ViewportFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+			ViewportFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 			ViewportFrame.BackgroundTransparency = 0
 			if AnimPreviewEnabled and not AnimACTIVE then
 				if Type:find("Running") and RunningTypeEnabled then
@@ -1355,7 +1418,7 @@ local function CreateGui()
 		CheckImage.Name = "CheckImage"
 		CheckImage.AnchorPoint = Vector2.new(0, 0.5)
 		CheckImage.Size = UDim2.new(0, 15, 0, 15)
-		CheckImage.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		CheckImage.BorderColor3 = Color3.fromRGB(30, 44, 68)
 		CheckImage.Position = UDim2.new(0, 0, 0.5, 0)
 		CheckImage.BorderSizePixel = 1
 		CheckImage.BackgroundColor3 = TextBgColor
@@ -1454,7 +1517,7 @@ local function CreateGui()
 
 		RebindButton.AnchorPoint = Vector2.new(1, 0.5)
 		RebindButton.Size = UDim2.new(0, 43, 0, 21)
-		RebindButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		RebindButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 		RebindButton.Position = UDim2.new(1, 0, 0.5, 0)
 		RebindButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 		RebindButton.TextColor3 = Color3.new(0, 0, 0)
@@ -1467,7 +1530,7 @@ local function CreateGui()
 		DoubleButton.Name = "DoubleButton"
 		DoubleButton.AnchorPoint = Vector2.new(1, 0.5)
 		DoubleButton.Size = UDim2.new(0, 15, 0, 15)
-		DoubleButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		DoubleButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 		DoubleButton.Position = UDim2.new(1, -48, 0.5, 0)
 		DoubleButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 		DoubleButton.TextSize = 22
@@ -1477,7 +1540,7 @@ local function CreateGui()
 		DoubleButton.Font = Enum.Font.SourceSansBold
 		if IsDoubleKey then
 			DoubleButton.BorderSizePixel = 2
-			DoubleButton.BorderColor3 = Color3.fromRGB(0, 174, 255)
+			DoubleButton.BorderColor3 = Color3.fromRGB(70, 130, 255)
 			DoubleButton.TextColor3 = Color3.fromRGB(0, 0, 0)
 		end
 		AddHoverText(DoubleButton, "Activate Double Hotkey")
@@ -1505,13 +1568,13 @@ local function CreateGui()
 			IsDoubleKey = not IsDoubleKey
 			if Key ~= "" then
 				if IsDoubleKey then
-					DoubleButton.BorderColor3 = Color3.fromRGB(0, 174, 255)
+					DoubleButton.BorderColor3 = Color3.fromRGB(70, 130, 255)
 					DoubleButton.BorderSizePixel = 2
 					DoubleButton.TextColor3 = Color3.fromRGB(0, 0, 0)
 					Hotkey.Value = "Double"..Key
 					BindHotkey()
 				else
-					DoubleButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					DoubleButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 					DoubleButton.BorderSizePixel = 1
 					DoubleButton.TextColor3 = Color3.fromRGB(129, 129, 129)
 					Hotkey.Value = Key
@@ -1531,7 +1594,7 @@ local function CreateGui()
 						Key = ""
 						isListening = false
 						RebindButton.Text = ""
-						DoubleButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+						DoubleButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 						DoubleButton.BorderSizePixel = 1
 						DoubleButton.TextColor3 = Color3.fromRGB(129, 129, 129)
 						ContextActionService:UnbindAction("Emoter"..FrameName)
@@ -1582,7 +1645,7 @@ local function CreateGui()
 		Line.Name = "Line"
 		Line.AnchorPoint = Vector2.new(0, 0.5)
 		Line.Size = UDim2.new(1, 0, 0, 3)
-		Line.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		Line.BorderColor3 = Color3.fromRGB(30, 44, 68)
 		Line.Position = UDim2.new(0, 0, 0.5, 0)
 		Line.BorderSizePixel = 0
 		Line.BackgroundColor3 = UiButColor
@@ -1951,7 +2014,7 @@ local function CreateGui()
 	OptionsFrame.Name = "OptionsFrame"
 	OptionsFrame.AnchorPoint = Vector2.new(0.5, 0)
 	OptionsFrame.Size = UDim2.new(0, 266, 0, 46)
-	OptionsFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	OptionsFrame.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	OptionsFrame.Visible = false
 	OptionsFrame.Position = UDim2.new(0.5, 0, 1, -43)
 	OptionsFrame.BorderSizePixel = 0
@@ -1968,7 +2031,7 @@ local function CreateGui()
 
 	PauseAnimsButton.Name = "PauseAnimsButton"
 	PauseAnimsButton.Size = UDim2.new(0, 100, 0, 100)
-	PauseAnimsButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	PauseAnimsButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	PauseAnimsButton.BorderSizePixel = 0
 	PauseAnimsButton.BackgroundColor3 = ButtonCol
 	PauseAnimsButton.Image = "rbxassetid://103681828169035"
@@ -1993,7 +2056,7 @@ local function CreateGui()
 
 	PauseAnimateButton.Name = "PauseAnimateButton"
 	PauseAnimateButton.Size = UDim2.new(0, 100, 0, 100)
-	PauseAnimateButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	PauseAnimateButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	PauseAnimateButton.BorderSizePixel = 0
 	PauseAnimateButton.BackgroundColor3 = ButtonCol
 	PauseAnimateButton.Image = "rbxassetid://109849420482663"
@@ -2011,7 +2074,7 @@ local function CreateGui()
 	ReversePlayButton.Name = "ReversePlayButton"
 	ReversePlayButton.ZIndex = 0
 	ReversePlayButton.Size = UDim2.new(0, 100, 0, 100)
-	ReversePlayButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	ReversePlayButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	ReversePlayButton.BorderSizePixel = 0
 	ReversePlayButton.BackgroundColor3 = ButtonCol
 	ReversePlayButton.ImageColor3 = Color3.fromRGB(255, 255, 255)
@@ -2020,7 +2083,7 @@ local function CreateGui()
 
 	SitButton.Name = "SitButton"
 	SitButton.Size = UDim2.new(0, 100, 0, 100)
-	SitButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SitButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	SitButton.BorderSizePixel = 0
 	SitButton.BackgroundColor3 = ButtonCol
 	SitButton.Image = "rbxassetid://94572819761865"
@@ -2033,7 +2096,7 @@ local function CreateGui()
 	EmoteWheelButton.Name = "EmoteWheelButton"
 	EmoteWheelButton.ZIndex = 0
 	EmoteWheelButton.Size = UDim2.new(0, 100, 0, 100)
-	EmoteWheelButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	EmoteWheelButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	EmoteWheelButton.BorderSizePixel = 0
 	EmoteWheelButton.BackgroundColor3 = ButtonCol
 	EmoteWheelButton.ImageColor3 = UiButColor
@@ -2048,7 +2111,7 @@ local function CreateGui()
 	SearchFrame.ZIndex = 0
 	SearchFrame.AnchorPoint = Vector2.new(1, 0)
 	SearchFrame.Size = UDim2.new(0, 164, 0, 35)
-	SearchFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SearchFrame.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	SearchFrame.Position = UDim2.new(1, 31, 0, 34)
 	SearchFrame.BorderSizePixel = 0
 	SearchFrame.BackgroundColor3 = BgColor
@@ -2057,7 +2120,7 @@ local function CreateGui()
 	SearchButton.ZIndex = 0
 	SearchButton.AnchorPoint = Vector2.new(1, 0)
 	SearchButton.Size = UDim2.new(0, 30, 1, 0)
-	SearchButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SearchButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	SearchButton.LayoutOrder = 2
 	SearchButton.Position = UDim2.new(1, 0, 0.075, 0)
 	SearchButton.BorderSizePixel = 0
@@ -2115,7 +2178,7 @@ local function CreateGui()
 	CustomAnimFrame.ZIndex = 0
 	CustomAnimFrame.AnchorPoint = Vector2.new(1, 0)
 	CustomAnimFrame.Size = UDim2.new(0, 194, 0, 35)
-	CustomAnimFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	CustomAnimFrame.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	CustomAnimFrame.Position = UDim2.new(1, 31, 0, 73)
 	CustomAnimFrame.BorderSizePixel = 0
 	CustomAnimFrame.BackgroundColor3 = BgColor
@@ -2125,7 +2188,7 @@ local function CreateGui()
 	CustomAnimButton.Visible = true
 	CustomAnimButton.AnchorPoint = Vector2.new(1, 0)
 	CustomAnimButton.Size = UDim2.new(0, 30, 1, 0)
-	CustomAnimButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	CustomAnimButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	CustomAnimButton.LayoutOrder = 2
 	CustomAnimButton.BorderSizePixel = 0
 	CustomAnimButton.BackgroundColor3 = BgColor
@@ -2179,7 +2242,7 @@ local function CreateGui()
 	AddTempAnimButton.Visible = false
 	AddTempAnimButton.AnchorPoint = Vector2.new(1, 0)
 	AddTempAnimButton.Size = UDim2.new(0, 32, 1, 0)
-	AddTempAnimButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	AddTempAnimButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	AddTempAnimButton.LayoutOrder = 3
 	AddTempAnimButton.Position = UDim2.new(1, 0, 0, 0)
 	AddTempAnimButton.BorderSizePixel = 0
@@ -2197,7 +2260,7 @@ local function CreateGui()
 	DefaultSection.ZIndex = 0
 	DefaultSection.AnchorPoint = Vector2.new(1, 0)
 	DefaultSection.Size = UDim2.new(0, 52, 0, 32)
-	DefaultSection.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	DefaultSection.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	DefaultSection.Position = UDim2.new(1, 51, 1, -104)
 	DefaultSection.BorderSizePixel = 0
 	DefaultSection.BackgroundColor3 = BgColor
@@ -2219,7 +2282,7 @@ local function CreateGui()
 	SpecGameSection.ZIndex = 0
 	SpecGameSection.AnchorPoint = Vector2.new(1, 0)
 	SpecGameSection.Size = UDim2.new(0, 72, 0, 32)
-	SpecGameSection.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SpecGameSection.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	SpecGameSection.Position = UDim2.new(1, 71, 1, -68)
 	SpecGameSection.BorderSizePixel = 0
 	SpecGameSection.BackgroundColor3 = BgColor
@@ -2382,7 +2445,7 @@ local function CreateGui()
 	SettingsFrame.Name = "SettingsFrame"
 	SettingsFrame.AnchorPoint = Vector2.new(0.5, 0)
 	SettingsFrame.Size = UDim2.new(0, 220, 0, 286)
-	SettingsFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SettingsFrame.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	SettingsFrame.Position = MainFrame.Position + UDim2.new(-1, 0, 0, 0)
 	SettingsFrame.BorderSizePixel = 0
 	SettingsFrame.BackgroundColor3 = ScrollBgColor
@@ -2403,7 +2466,7 @@ local function CreateGui()
 	SGSNotification.Name = "SGSNotification"
 	SGSNotification.AutoButtonColor = false
 	SGSNotification.Size = UDim2.new(0, 20, 0, 20)
-	SGSNotification.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SGSNotification.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	SGSNotification.BackgroundTransparency = 1
 	SGSNotification.Position = UDim2.new(0, 2, 0, 28)
 	SGSNotification.BorderSizePixel = 0
@@ -2419,7 +2482,7 @@ local function CreateGui()
 	DataNotification.Name = "AddedDataNotification"
 	DataNotification.AutoButtonColor = false
 	DataNotification.Size = UDim2.new(0, 25, 0, 25)
-	DataNotification.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	DataNotification.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	DataNotification.BackgroundTransparency = 1
 	DataNotification.Position = UDim2.new(0, 0, 0, 1)
 	DataNotification.BorderSizePixel = 0
@@ -2470,7 +2533,7 @@ local function CreateGui()
 	WarningText.Visible = false
 	WarningText.AnchorPoint = Vector2.new(0.5, 0)
 	WarningText.Size = UDim2.new(0, 220, 0, 35)
-	WarningText.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	WarningText.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	WarningText.BackgroundTransparency = 1
 	WarningText.Position = UDim2.new(0.5, 0, 1, 5)
 	WarningText.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
@@ -2527,20 +2590,20 @@ local function CreateGui()
 
 	PurpleThemeColor.Name = "PurpleThemeColor"
 	PurpleThemeColor.Size = UDim2.new(0, 15, 0, 15)
-	PurpleThemeColor.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	PurpleThemeColor.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	PurpleThemeColor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	PurpleThemeColor.Text = ""
 	PurpleThemeColor.Parent = ThemeOption
 	AddHoverText(PurpleThemeColor, "Light theme with purple parts")
 
 	local PurpleGradient = Instance.new("UIGradient")
-	PurpleGradient.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(137, 165, 255)), ColorSequenceKeypoint.new(0.4342561, Color3.fromRGB(255, 255, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))})
+	PurpleGradient.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 200, 255)), ColorSequenceKeypoint.new(0.4342561, Color3.fromRGB(255, 255, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))})
 	PurpleGradient.Rotation = 90
 	PurpleGradient.Parent = PurpleThemeColor
 
 	OrangeThemeColor.Name = "OrangeThemeColor"
 	OrangeThemeColor.Size = UDim2.new(0, 15, 0, 15)
-	OrangeThemeColor.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	OrangeThemeColor.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	OrangeThemeColor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	OrangeThemeColor.Text = ""
 	OrangeThemeColor.Parent = ThemeOption
@@ -2553,7 +2616,7 @@ local function CreateGui()
 
 	YellowThemeColor.Name = "YellowThemeColor"
 	YellowThemeColor.Size = UDim2.new(0, 15, 0, 15)
-	YellowThemeColor.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	YellowThemeColor.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	YellowThemeColor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	YellowThemeColor.Text = ""
 	YellowThemeColor.Parent = ThemeOption
@@ -2568,7 +2631,7 @@ local function CreateGui()
 	BlackThemeColor.Size = UDim2.new(0, 15, 0, 15)
 	BlackThemeColor.LayoutOrder = 1
 	BlackThemeColor.BorderColor3 = UiButColor
-	BlackThemeColor.BackgroundColor3 = Color3.fromRGB(65, 65, 65)
+	BlackThemeColor.BackgroundColor3 = Color3.fromRGB(84, 110, 152)
 	BlackThemeColor.Text = ""
 	BlackThemeColor.Parent = ThemeOption
 	AddHoverText(BlackThemeColor, "Black theme")
@@ -2605,7 +2668,7 @@ local function CreateGui()
 	local X05YSixe = Instance.new("TextButton")
 	X05YSixe.Name = "X05YSixe"
 	X05YSixe.Size = UDim2.new(0, 25, 0, 15)
-	X05YSixe.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X05YSixe.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	X05YSixe.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X05YSixe.Text = "0.5x"
 	X05YSixe.Parent = YSizeOption
@@ -2613,7 +2676,7 @@ local function CreateGui()
 	local X1YSize = Instance.new("TextButton")
 	X1YSize.Name = "X1YSize"
 	X1YSize.Size = UDim2.new(0, 20, 0, 15)
-	X1YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X1YSize.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	X1YSize.Position = UDim2.new(0.5861111, 0, 0.2, 0)
 	X1YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X1YSize.Text = "1x"
@@ -2622,7 +2685,7 @@ local function CreateGui()
 	local X15YSize = Instance.new("TextButton")
 	X15YSize.Name = "X15YSize"
 	X15YSize.Size = UDim2.new(0, 25, 0, 15)
-	X15YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X15YSize.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	X15YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X15YSize.Text = "1.5x"
 	X15YSize.Parent = YSizeOption
@@ -2630,7 +2693,7 @@ local function CreateGui()
 	local X2YSize = Instance.new("TextButton")
 	X2YSize.Name = "X2YSize"
 	X2YSize.Size = UDim2.new(0, 20, 0, 15)
-	X2YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X2YSize.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	X2YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X2YSize.Text = "2x"
 	X2YSize.Parent = YSizeOption
@@ -2667,7 +2730,7 @@ local function CreateGui()
 	local X2Size = Instance.new("TextButton")
 	X2Size.Name = "X2Sixe"
 	X2Size.Size = UDim2.new(0, 20, 0, 15)
-	X2Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X2Size.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	X2Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X2Size.Text = "2x"
 	X2Size.Parent = XSizeOption
@@ -2675,7 +2738,7 @@ local function CreateGui()
 	local X3Size = Instance.new("TextButton")
 	X3Size.Name = "X3Size"
 	X3Size.Size = UDim2.new(0, 20, 0, 15)
-	X3Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X3Size.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	X3Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X3Size.Text = "3x"
 	X3Size.Parent = XSizeOption
@@ -2683,7 +2746,7 @@ local function CreateGui()
 	local X4Size = Instance.new("TextButton")
 	X4Size.Name = "X4Size"
 	X4Size.Size = UDim2.new(0, 20, 0, 15)
-	X4Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X4Size.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	X4Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X4Size.Text = "4x"
 	X4Size.Parent = XSizeOption
@@ -2691,7 +2754,7 @@ local function CreateGui()
 	local X5Size = Instance.new("TextButton")
 	X5Size.Name = "X5Size"
 	X5Size.Size = UDim2.new(0, 20, 0, 15)
-	X5Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X5Size.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	X5Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X5Size.Text = "5x"
 	X5Size.Parent = XSizeOption
@@ -2752,7 +2815,7 @@ local function CreateGui()
 	DragOptionText.Parent = DragDelayOption
 
 	DelayNumBox.Size = UDim2.new(0, 35, 0, 20)
-	DelayNumBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	DelayNumBox.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	DelayNumBox.BackgroundColor3 = TextBgColor
 	DelayNumBox.TextSize = 14
 	DelayNumBox.TextColor3 = UiButColor
@@ -2765,7 +2828,7 @@ local function CreateGui()
 
 	HotkeysEditOption.Name = "HotkeysEditOption"
 	HotkeysEditOption.Size = UDim2.new(0.55, 0, 0, 20)
-	HotkeysEditOption.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	HotkeysEditOption.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	HotkeysEditOption.LayoutOrder = 4
 	HotkeysEditOption.Position = UDim2.new(0, 0, 0.1558714, 0)
 	HotkeysEditOption.BorderSizePixel = 0
@@ -2787,7 +2850,7 @@ local function CreateGui()
 	HotkeysFrame.Name = "HotkeysFrame"
 	HotkeysFrame.AnchorPoint = Vector2.new(0, 0.5)
 	HotkeysFrame.Size = UDim2.new(0, 220, 0, 138)
-	HotkeysFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	HotkeysFrame.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	HotkeysFrame.Position = UDim2.new(1, 10, 0.76, 0)
 	HotkeysFrame.BorderSizePixel = 0
 	HotkeysFrame.BackgroundColor3 = ScrollBgColor
@@ -2840,7 +2903,7 @@ local function CreateGui()
 
 	SaveSettingsButton.Name = "SaveSettingsButton"
 	SaveSettingsButton.Size = UDim2.new(0, 35, 0, 35)
-	SaveSettingsButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SaveSettingsButton.BorderColor3 = Color3.fromRGB(30, 44, 68)
 	SaveSettingsButton.Position = UDim2.new(0.0518135, 0, 0.845614, 0)
 	SaveSettingsButton.BorderSizePixel = 0
 	SaveSettingsButton.BackgroundColor3 = ButtonCol
@@ -4998,12 +5061,12 @@ local function CreateGui()
 	-- connections, but replaces the visible legacy interface.
 	-- ============================================================
 	do
-		local BG = Color3.fromRGB(25, 25, 35)
+		local BG = Color3.fromRGB(43, 62, 91)
 		local BLUE = Color3.fromRGB(70, 130, 255)
-		local CARD = Color3.fromRGB(32, 32, 44)
-		local CARD_HOVER = Color3.fromRGB(40, 44, 60)
-		local TEXT = Color3.fromRGB(238, 241, 255)
-		local SUBTEXT = Color3.fromRGB(150, 158, 185)
+		local CARD = Color3.fromRGB(52, 74, 108)
+		local CARD_HOVER = Color3.fromRGB(52, 74, 108)
+		local TEXT = Color3.fromRGB(255, 255, 255)
+		local SUBTEXT = Color3.fromRGB(255, 255, 255)
 
 		-- Keep all legacy objects alive because the original emote logic
 		-- references several of them internally. They are simply hidden.
@@ -5275,7 +5338,7 @@ local function CreateGui()
 		Floating.Visible = false
 		Floating.Position = UDim2.new(0, 18, 0.5, -25)
 		Floating.Size = UDim2.new(0, 41, 0, 41)
-		Floating.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+		Floating.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 		Floating.BorderSizePixel = 0
 		Floating.Text = "🌸"
 		Floating.TextSize = 20

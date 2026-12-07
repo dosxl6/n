@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 local LocalPlayer = Players.LocalPlayer
@@ -14,7 +77,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 280, 0, 220)
 MainFrame.Position = UDim2.new(0.5, -140, 0.5, -110)
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -33,7 +96,7 @@ MainCorner.Parent = MainFrame
 local Header = Instance.new("Frame")
 Header.Name = "Header"
 Header.Size = UDim2.new(1, 0, 0, 30)
-Header.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+Header.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 Header.BorderSizePixel = 0
 Header.Parent = MainFrame
 
@@ -58,11 +121,11 @@ local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Name = "MinimizeBtn"
 MinimizeBtn.Size = UDim2.new(0, 26, 0, 26)
 MinimizeBtn.Position = UDim2.new(1, -56, 0, 2)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MinimizeBtn.Text = "–"
 MinimizeBtn.Font = Enum.Font.GothamBold
 MinimizeBtn.TextSize = 16
-MinimizeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 MinimizeBtn.Parent = Header
 
 local MinCorner = Instance.new("UICorner")
@@ -102,7 +165,7 @@ local LogFrame = Instance.new("ScrollingFrame")
 LogFrame.Name = "LogFrame"
 LogFrame.Size = UDim2.new(1, -16, 1, -68)
 LogFrame.Position = UDim2.new(0, 8, 0, 60)
-LogFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+LogFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 LogFrame.BorderSizePixel = 0
 LogFrame.ScrollBarThickness = 3
 LogFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 130, 255)
@@ -129,7 +192,7 @@ local MinimizedIcon = Instance.new("TextButton")
 MinimizedIcon.Name = "MinimizedIcon"
 MinimizedIcon.Size = UDim2.new(0, 41, 0, 41)
 MinimizedIcon.Position = UDim2.new(1, -65, 0, 15)
-MinimizedIcon.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MinimizedIcon.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MinimizedIcon.Text = "⭐"
 MinimizedIcon.Font = Enum.Font.GothamBold
 MinimizedIcon.TextSize = 20
@@ -161,7 +224,7 @@ local function addLog(text, color)
     LogEntry.Text = text
     LogEntry.Font = Enum.Font.Code
     LogEntry.TextSize = 9
-    LogEntry.TextColor3 = color or Color3.fromRGB(200, 200, 200)
+    LogEntry.TextColor3 = color or Color3.fromRGB(255, 255, 255)
     LogEntry.TextXAlignment = Enum.TextXAlignment.Left
     LogEntry.TextTruncate = Enum.TextTruncate.AtEnd
     LogEntry.LayoutOrder = logCount

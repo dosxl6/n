@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- https://github.com/LorekeeperZinnia/Dex
 
 --[[
@@ -2090,14 +2153,14 @@ local EmbeddedModules = {
 
 					local boxTemplate = Instance.new("SelectionBox")
 					boxTemplate.LineThickness = 0.03
-					boxTemplate.Color3 = Color3.fromRGB(0, 170, 255)
+					boxTemplate.Color3 = Color3.fromRGB(70, 130, 255)
 					Explorer.SelectionVisualBox = boxTemplate
 				end
 				holder:ClearAllChildren()
 
 				-- Updates theme
 				for i,v in pairs(Explorer.SelectionVisualGui:GetChildren()) do
-					v.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+					v.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 				end
 
 				local attachCons = Explorer.SelectionVisualCons
@@ -5712,8 +5775,8 @@ local EmbeddedModules = {
 						ThumbColor = Color3.fromRGB(60,60,60),
 						ThumbSelectColor = Color3.fromRGB(75,75,75),
 						ArrowColor = Color3.new(1,1,1),
-						FrameColor = Color3.fromRGB(40,40,40),
-						ButtonColor = Color3.fromRGB(75,75,75)
+						FrameColor = Color3.fromRGB(52, 74, 108),
+						ButtonColor = Color3.fromRGB(84, 110, 152)
 					})
 					return obj
 				end
@@ -5737,9 +5800,9 @@ local EmbeddedModules = {
 				local isA = game.IsA
 
 				local theme = {
-					MainColor1 = Color3.fromRGB(52,52,52),
-					MainColor2 = Color3.fromRGB(45,45,45),
-					Button = Color3.fromRGB(60,60,60)
+					MainColor1 = Color3.fromRGB(64, 88, 128),
+					MainColor2 = Color3.fromRGB(64, 88, 128),
+					Button = Color3.fromRGB(64, 88, 128)
 				}
 
 				local function stopTweens()
@@ -5864,7 +5927,7 @@ local EmbeddedModules = {
 						{1,"ScreenGui",{Name="Window",}},
 						{2,"Frame",{Active=true,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.40000000596046,0,0.40000000596046,0),Size=UDim2.new(0,300,0,300),}},
 						{3,"Frame",{BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),BorderSizePixel=0,Name="Content",Parent={2},Position=UDim2.new(0,0,0,20),Size=UDim2.new(1,0,1,-20),ClipsDescendants=true}},
-						{4,"Frame",{BackgroundColor3=Color3.fromRGB(33,33,33),BorderSizePixel=0,Name="Line",Parent={3},Size=UDim2.new(1,0,0,1),}},
+						{4,"Frame",{BackgroundColor3=Color3.fromRGB(52, 74, 108),BorderSizePixel=0,Name="Line",Parent={3},Size=UDim2.new(1,0,0,1),}},
 						{5,"TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BorderSizePixel=0,Name="TopBar",Parent={2},Size=UDim2.new(1,0,0,20),}},
 						{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Title",Parent={5},Position=UDim2.new(0,5,0,0),Size=UDim2.new(1,-10,0,20),Text="Window",TextColor3=Color3.new(1,1,1),TextSize=14,TextXAlignment=0,}},
 						{7,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.12549020349979,0.12549020349979,0.12549020349979),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Close",Parent={5},Position=UDim2.new(1,-18,0,2),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
@@ -6614,7 +6677,7 @@ local EmbeddedModules = {
 					alignIndicator = Instance.new("ScreenGui")
 					alignIndicator.DisplayOrder = Main.DisplayOrders.Core
 					local indicator = Instance.new("Frame",alignIndicator)
-					indicator.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+					indicator.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 					indicator.BorderSizePixel = 0
 					indicator.BackgroundTransparency = 0.8
 					indicator.Name = "Indicator"
@@ -7355,7 +7418,7 @@ local EmbeddedModules = {
 
 					local cursor = Instance.new("Frame")
 					cursor.Name = "Cursor"
-					cursor.BackgroundColor3 = Color3.fromRGB(220,220,220)
+					cursor.BackgroundColor3 = Color3.fromRGB(219, 232, 255)
 					cursor.BorderSizePixel = 0
 					cursor.Parent = frame
 
@@ -9126,7 +9189,7 @@ local EmbeddedModules = {
 					local colorChoice = Instance.new("TextButton")
 					colorChoice.Name = "Choice"
 					colorChoice.Size = UDim2.new(0,25,0,18)
-					colorChoice.BorderColor3 = Color3.fromRGB(55,55,55)
+					colorChoice.BorderColor3 = Color3.fromRGB(64, 88, 128)
 					colorChoice.Text = ""
 					colorChoice.AutoButtonColor = false
 
@@ -10494,10 +10557,10 @@ local EmbeddedModules = {
 			ConsoleFrame["BorderSizePixel"] = 0;
 			ConsoleFrame["AutoButtonColor"] = false;
 			ConsoleFrame["BackgroundTransparency"] = 1;
-			ConsoleFrame["BackgroundColor3"] = Color3.fromRGB(47, 47, 47);
+			ConsoleFrame["BackgroundColor3"] = Color3.fromRGB(64, 88, 128);
 			ConsoleFrame["Selectable"] = false;
 			ConsoleFrame["Size"] = UDim2.new(1,0,1,0);
-			ConsoleFrame["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			ConsoleFrame["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			ConsoleFrame["Name"] = [[Console]];
 			ConsoleFrame["Position"] = UDim2.new(0,0,0,0);
 
@@ -10506,12 +10569,12 @@ local EmbeddedModules = {
 			G2L["3"] = Lib.Frame.new().Gui--Instance.new("Frame", ConsoleFrame);
 			G2L["3"].Parent = ConsoleFrame
 			G2L["3"]["BorderSizePixel"] = 0;
-			G2L["3"]["BackgroundColor3"] = Color3.fromRGB(37, 37, 37);
+			G2L["3"]["BackgroundColor3"] = Color3.fromRGB(52, 74, 108);
 			G2L["3"]["AnchorPoint"] = Vector2.new(0.5, 1);
 			G2L["3"]["ClipsDescendants"] = true;
 			G2L["3"]["Size"] = UDim2.new(1, -8, 0, 22);
 			G2L["3"]["Position"] = UDim2.new(0.5, 0, 1, -5);
-			G2L["3"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["3"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["3"]["Name"] = [[CommandLine]];
 
 
@@ -10535,7 +10598,7 @@ local EmbeddedModules = {
 			G2L["5"]["AutomaticCanvasSize"] = Enum.AutomaticSize.X;
 			G2L["5"]["Size"] = UDim2.new(1, 0, 1, 0);
 			G2L["5"]["ScrollBarImageColor3"] = Color3.fromRGB(57, 57, 57);
-			G2L["5"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["5"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["5"]["ScrollBarThickness"] = 2;
 			G2L["5"]["BackgroundTransparency"] = 1;
 
@@ -10543,17 +10606,17 @@ local EmbeddedModules = {
 			G2L["6"] = Instance.new("TextBox", G2L["5"]);
 			G2L["6"]["CursorPosition"] = -1;
 			G2L["6"]["TextXAlignment"] = Enum.TextXAlignment.Left;
-			G2L["6"]["PlaceholderColor3"] = Color3.fromRGB(211, 211, 211);
+			G2L["6"]["PlaceholderColor3"] = Color3.fromRGB(219, 232, 255);
 			G2L["6"]["BorderSizePixel"] = 0;
 			G2L["6"]["TextSize"] = 13;
-			G2L["6"]["TextColor3"] = Color3.fromRGB(211, 211, 211);
+			G2L["6"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["6"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["6"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
 			G2L["6"]["AutomaticSize"] = Enum.AutomaticSize.X;
 			G2L["6"]["ClearTextOnFocus"] = false;
 			G2L["6"]["PlaceholderText"] = [[Run a command]];
 			G2L["6"]["Size"] = UDim2.new(0, 246, 0, 22);
-			G2L["6"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["6"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["6"]["Text"] = [[]];
 			G2L["6"]["BackgroundTransparency"] = 1;
 
@@ -10576,7 +10639,7 @@ local EmbeddedModules = {
 			G2L["8"]["BackgroundTransparency"] = 1;
 			G2L["8"]["RichText"] = true;
 			G2L["8"]["Size"] = UDim2.new(0, 246, 0, 22);
-			G2L["8"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["8"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["8"]["Text"] = [[]];
 			G2L["8"]["Selectable"] = true;
 			G2L["8"]["AutomaticSize"] = Enum.AutomaticSize.X;
@@ -10589,12 +10652,12 @@ local EmbeddedModules = {
 
 			G2L["backgroundOutput"] = Instance.new("Frame", ConsoleFrame);
 			G2L["backgroundOutput"]["BorderSizePixel"] = 0;
-			G2L["backgroundOutput"]["BackgroundColor3"] = Color3.fromRGB(36, 36, 36);
+			G2L["backgroundOutput"]["BackgroundColor3"] = Color3.fromRGB(52, 74, 108);
 			G2L["backgroundOutput"]["Name"] = [[BackgroundOutput]];
 			G2L["backgroundOutput"]["AnchorPoint"] = Vector2.new(0, 0);
 			G2L["backgroundOutput"]["Size"] = UDim2.new(1, -8, 1, -55);
 			G2L["backgroundOutput"]["Position"] = UDim2.new(0, 4, 0, 23);
-			G2L["backgroundOutput"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["backgroundOutput"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["backgroundOutput"]["ZIndex"] = 1;
 
 			local scrollbar = Lib.ScrollBar.new()
@@ -10610,7 +10673,7 @@ local EmbeddedModules = {
 			G2L["a"]["BorderSizePixel"] = 0;
 			G2L["a"]["CanvasSize"] = UDim2.new(0, 0, 0, 0);
 			G2L["a"]["TopImage"] = '';
-			G2L["a"]["BackgroundColor3"] = Color3.fromRGB(36, 36, 36);
+			G2L["a"]["BackgroundColor3"] = Color3.fromRGB(52, 74, 108);
 			G2L["a"].BackgroundTransparency = 1
 			G2L["a"]["Name"] = [[Output]];
 			G2L["a"]["ScrollBarImageTransparency"] = 0;
@@ -10619,7 +10682,7 @@ local EmbeddedModules = {
 			G2L["a"]["AutomaticCanvasSize"] = Enum.AutomaticSize.Y;
 			G2L["a"]["Size"] = UDim2.new(1, -8, 1, -55);
 			G2L["a"]["Position"] = UDim2.new(0, 4, 0, 23);
-			G2L["a"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["a"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["a"].ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
 			G2L["a"]["ScrollBarThickness"] = 16;
 			G2L["a"]["ZIndex"] = 1;
@@ -10664,27 +10727,27 @@ local EmbeddedModules = {
 			-- StarterGui.ScreenGui.Console.TextSizeBox
 			G2L["10"] = Instance.new("Frame", ConsoleFrame);
 			G2L["10"]["BorderSizePixel"] = 0;
-			G2L["10"]["BackgroundColor3"] = Color3.fromRGB(37, 37, 37);
+			G2L["10"]["BackgroundColor3"] = Color3.fromRGB(52, 74, 108);
 			G2L["10"]["ClipsDescendants"] = true;
 			G2L["10"]["Size"] = UDim2.new(0, 37, 0, 15);
 			G2L["10"]["Position"] = UDim2.new(0, 4, 0, 4);
-			G2L["10"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["10"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["10"]["Name"] = [[TextSizeBox]];
 
 
 			-- StarterGui.ScreenGui.Console.TextSizeBox.TextBox
 			G2L["11"] = Instance.new("TextBox", G2L["10"]);
-			G2L["11"]["PlaceholderColor3"] = Color3.fromRGB(108, 108, 108);
+			G2L["11"]["PlaceholderColor3"] = Color3.fromRGB(110, 135, 175);
 			G2L["11"]["BorderSizePixel"] = 0;
 			G2L["11"]["TextWrapped"] = true;
 			G2L["11"]["TextSize"] = 15;
-			G2L["11"]["TextColor3"] = Color3.fromRGB(211, 211, 211);
+			G2L["11"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["11"]["TextScaled"] = true;
 			G2L["11"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["11"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
 			G2L["11"]["PlaceholderText"] = [[Size]];
 			G2L["11"]["Size"] = UDim2.new(1, 0, 1, 0);
-			G2L["11"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["11"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["11"]["Text"] = [[]];
 			G2L["11"]["BackgroundTransparency"] = 1;
 
@@ -10706,9 +10769,9 @@ local EmbeddedModules = {
 			-- StarterGui.ScreenGui.Console.Clear
 			G2L["14"] = Instance.new("ImageButton", ConsoleFrame);
 			G2L["14"]["BorderSizePixel"] = 0;
-			G2L["14"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
+			G2L["14"]["BackgroundColor3"] = Color3.fromRGB(64, 88, 128);
 			G2L["14"]["Size"] = UDim2.new(0, 37, 0, 15);
-			G2L["14"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["14"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["14"]["Name"] = [[Clear]];
 			G2L["14"]["Position"] = UDim2.new(1, -42, 0, 4);
 
@@ -10725,7 +10788,7 @@ local EmbeddedModules = {
 			G2L["15"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["15"]["BackgroundTransparency"] = 1;
 			G2L["15"]["Size"] = UDim2.new(1, 0, 1, 0);
-			G2L["15"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["15"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["15"]["Text"] = [[Clear]];
 
 
@@ -10745,7 +10808,7 @@ local EmbeddedModules = {
 			G2L["17"]["TextEditable"] = false;
 			G2L["17"]["TextWrapped"] = true;
 			G2L["17"]["TextSize"] = 15;
-			G2L["17"]["TextColor3"] = Color3.fromRGB(171, 171, 171);
+			G2L["17"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["17"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["17"]["RichText"] = true;
 			G2L["17"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
@@ -10754,7 +10817,7 @@ local EmbeddedModules = {
 			G2L["17"]["ClearTextOnFocus"] = false;
 			G2L["17"]["Size"] = UDim2.new(1, 0, 0, 1);
 			G2L["17"]["Position"] = UDim2.new(0, 20, 0, 0);
-			G2L["17"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["17"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["17"]["Text"] = [[(timestamp) <font color="rgb(255, 255, 255)">Output</font>]];
 			G2L["17"]["BackgroundTransparency"] = 1;
 
@@ -10768,9 +10831,9 @@ local EmbeddedModules = {
 			-- StarterGui.ScreenGui.Console.CtrlScroll
 			G2L["19"] = Instance.new("ImageButton", ConsoleFrame);
 			G2L["19"]["BorderSizePixel"] = 0;
-			G2L["19"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
+			G2L["19"]["BackgroundColor3"] = Color3.fromRGB(64, 88, 128);
 			G2L["19"]["Size"] = UDim2.new(0, 60, 0, 15);
-			G2L["19"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["19"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["19"]["Name"] = [[CtrlScroll]];
 			G2L["19"]["Position"] = UDim2.new(0, 46, 0, 4);
 
@@ -10787,7 +10850,7 @@ local EmbeddedModules = {
 			G2L["1a"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["1a"]["BackgroundTransparency"] = 1;
 			G2L["1a"]["Size"] = UDim2.new(1, 0, 1, 0);
-			G2L["1a"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["1a"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["1a"]["Text"] = [[Ctrl Scroll]];
 
 
@@ -10799,9 +10862,9 @@ local EmbeddedModules = {
 			-- StarterGui.ScreenGui.Console.AutoScroll
 			G2L["20"] = Instance.new("ImageButton", ConsoleFrame);
 			G2L["20"]["BorderSizePixel"] = 0;
-			G2L["20"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
+			G2L["20"]["BackgroundColor3"] = Color3.fromRGB(64, 88, 128);
 			G2L["20"]["Size"] = UDim2.new(0, 60, 0, 15);
-			G2L["20"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["20"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["20"]["Name"] = [[AutoScroll]];
 			G2L["20"]["Position"] = UDim2.new(0, 110, 0, 4);
 
@@ -10818,7 +10881,7 @@ local EmbeddedModules = {
 			G2L["1e"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
 			G2L["1e"]["BackgroundTransparency"] = 1;
 			G2L["1e"]["Size"] = UDim2.new(1, 0, 1, 0);
-			G2L["1e"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
+			G2L["1e"]["BorderColor3"] = Color3.fromRGB(30, 44, 68);
 			G2L["1e"]["Text"] = [[Auto Scroll]];
 
 
@@ -11065,16 +11128,16 @@ local EmbeddedModules = {
 				-- MOUSE STUFFS
 
 				if CtrlScroll == true then
-					Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+					Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 				elseif CtrlScroll == false then
-					Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
+					Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 				end
 				Console.CtrlScroll.MouseButton1Click:Connect(function()
 					CtrlScroll = not CtrlScroll
 					if CtrlScroll == true then
-						Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+						Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 					elseif CtrlScroll == false then
-						Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
+						Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 					end
 				end)
 
@@ -11095,17 +11158,17 @@ local EmbeddedModules = {
 				end)
 
 				if AutoScroll == true then
-					Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+					Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 				elseif AutoScroll == false then
-					Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
+					Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 				end
 				Console.AutoScroll.MouseButton1Click:Connect(function()
 					AutoScroll = not AutoScroll
 					if AutoScroll == true then
-						Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+						Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 						Console.Output.CanvasPosition = Vector2.new(0, 9e9)
 					elseif AutoScroll == false then
-						Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
+						Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 					end
 				end)
 

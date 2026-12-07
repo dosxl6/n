@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- SIEXTHER - Modern Dark Blue Design
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -36,7 +99,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 240, 0, 400)
 MainFrame.Position = UDim2.new(0.5, -120, 0.5, -200)
-MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -57,7 +120,7 @@ MainStroke.Parent = MainFrame
 local Header = Instance.new("Frame")
 Header.Name = "Header"
 Header.Size = UDim2.new(1, 0, 0, 45)
-Header.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+Header.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 Header.BorderSizePixel = 0
 Header.Parent = MainFrame
 
@@ -68,7 +131,7 @@ HeaderCorner.Parent = Header
 local HeaderFix = Instance.new("Frame")
 HeaderFix.Size = UDim2.new(1, 0, 0, 12)
 HeaderFix.Position = UDim2.new(0, 0, 1, -12)
-HeaderFix.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+HeaderFix.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 HeaderFix.BorderSizePixel = 0
 HeaderFix.Parent = Header
 
@@ -90,9 +153,9 @@ local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Name = "MinimizeBtn"
 MinimizeBtn.Size = UDim2.new(0, 30, 0, 30)
 MinimizeBtn.Position = UDim2.new(1, -65, 0.5, -15)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MinimizeBtn.Text = "─"
-MinimizeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 MinimizeBtn.TextSize = 16
 MinimizeBtn.Font = Enum.Font.GothamBold
 MinimizeBtn.BorderSizePixel = 0
@@ -158,7 +221,7 @@ local function createToggleButton(name, yPos, setting)
     Button.Name = name
     Button.Size = UDim2.new(1, 0, 0, 36)
     Button.Position = UDim2.new(0, 0, 0, yPos)
-    Button.BackgroundColor3 = ESPSettings[setting] and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(28, 28, 35)
+    Button.BackgroundColor3 = ESPSettings[setting] and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(43, 62, 91)
     Button.Text = ""
     Button.BorderSizePixel = 0
     Button.Parent = ScrollFrame
@@ -173,7 +236,7 @@ local function createToggleButton(name, yPos, setting)
     ButtonLabel.Position = UDim2.new(0, 12, 0, 0)
     ButtonLabel.BackgroundTransparency = 1
     ButtonLabel.Text = name
-    ButtonLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+    ButtonLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
     ButtonLabel.TextSize = 13
     ButtonLabel.Font = Enum.Font.Gotham
     ButtonLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -183,7 +246,7 @@ local function createToggleButton(name, yPos, setting)
     local StatusBg = Instance.new("Frame")
     StatusBg.Size = UDim2.new(0, 48, 0, 22)
     StatusBg.Position = UDim2.new(1, -56, 0.5, -11)
-    StatusBg.BackgroundColor3 = ESPSettings[setting] and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(40, 40, 50)
+    StatusBg.BackgroundColor3 = ESPSettings[setting] and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(52, 74, 108)
     StatusBg.BorderSizePixel = 0
     StatusBg.Parent = Button
     
@@ -203,8 +266,8 @@ local function createToggleButton(name, yPos, setting)
     
     Button.MouseButton1Click:Connect(function()
         ESPSettings[setting] = not ESPSettings[setting]
-        Button.BackgroundColor3 = ESPSettings[setting] and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(28, 28, 35)
-        StatusBg.BackgroundColor3 = ESPSettings[setting] and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(40, 40, 50)
+        Button.BackgroundColor3 = ESPSettings[setting] and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(43, 62, 91)
+        StatusBg.BackgroundColor3 = ESPSettings[setting] and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(52, 74, 108)
         StatusText.Text = ESPSettings[setting] and "ON" or "OFF"
     end)
     
@@ -239,7 +302,7 @@ local FireButton = Instance.new("TextButton")
 FireButton.Name = "FireButton"
 FireButton.Size = UDim2.new(0, 41, 0, 41)
 FireButton.Position = UDim2.new(0, 15, 0.5, -22.5)
-FireButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FireButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 FireButton.Text = "👁️"
 FireButton.TextSize = 20
 FireButton.Font = Enum.Font.GothamBold

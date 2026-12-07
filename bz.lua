@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 
 local G2L = {}
@@ -111,14 +174,14 @@ G2L['11'] = create('Frame', G2L['10'], {
     Size = UDim2.new(1, 0, 1, 0),
 })
 G2L['13'] = create('Frame', G2L['11'], {
-    Name = 'Main_Inner', BackgroundColor3 = Color3.fromRGB(25, 25, 35),
+    Name = 'Main_Inner', BackgroundColor3 = Color3.fromRGB(43, 62, 91),
     BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, 0), ClipsDescendants = true,
 })
 corner(G2L['13'], 12)
 create('UIStroke', G2L['13'], {Color = BLUE, Thickness = 1})
 
 G2L['hdr'] = create('Frame', G2L['13'], {
-    Name = 'Header', BackgroundColor3 = Color3.fromRGB(28, 28, 40),
+    Name = 'Header', BackgroundColor3 = Color3.fromRGB(43, 62, 91),
     BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 48), ZIndex = 10,
     Active = true,
 })
@@ -126,7 +189,7 @@ corner(G2L['hdr'], 12)
 G2L['ttl'] = create('TextLabel', G2L['hdr'], {
     Name = 'ttl', BackgroundTransparency = 1, BorderSizePixel = 0,
     Size = UDim2.new(1, -64, 0, 18), Position = UDim2.new(0, 10, 0, 8),
-    Text = 'SIEXTHER EVO', TextColor3 = Color3.fromRGB(240, 240, 255),
+    Text = 'SIEXTHER EVO', TextColor3 = Color3.fromRGB(255, 255, 255),
     TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left,
     FontFace = font(Enum.FontWeight.Bold), ZIndex = 11,
 })
@@ -140,10 +203,10 @@ G2L['sub'] = create('TextLabel', G2L['hdr'], {
 
 for _, definition in ipairs({{'minBtn', 'MinBtn', -50, '−'}, {'xBtn', 'XBtn', -24, '×'}}) do
     local button = create('TextButton', G2L['hdr'], {
-        Name = definition[2], BackgroundColor3 = Color3.fromRGB(38, 38, 54),
+        Name = definition[2], BackgroundColor3 = Color3.fromRGB(52, 74, 108),
         BorderSizePixel = 0, Size = UDim2.new(0, 22, 0, 22),
         Position = UDim2.new(1, definition[3], 0, 8), Text = definition[4],
-        TextColor3 = Color3.fromRGB(170, 170, 200), TextSize = 16,
+        TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 16,
         FontFace = font(Enum.FontWeight.Regular), ZIndex = 12,
     })
     corner(button, 5)
@@ -151,7 +214,7 @@ for _, definition in ipairs({{'minBtn', 'MinBtn', -50, '−'}, {'xBtn', 'XBtn', 
 end
 
 G2L['floatBtn'] = create('TextButton', G2L['1'], {
-    Name = 'FloatBtn', BackgroundColor3 = Color3.fromRGB(25, 25, 35),
+    Name = 'FloatBtn', BackgroundColor3 = Color3.fromRGB(43, 62, 91),
     BorderSizePixel = 0, Size = UDim2.new(0, 41, 0, 41),
     Position = UDim2.new(0, 14, 0.5, -19), Text = '🌍', TextSize = 20,
     ZIndex = 5, Visible = false,
@@ -181,7 +244,7 @@ G2L['status'] = create('TextButton', G2L['13'], {
     ZIndex = 10, AutoButtonColor = false,
 })
 G2L['exec'] = create('TextButton', G2L['13'], {
-    Name = 'Execute', BackgroundColor3 = Color3.fromRGB(28, 42, 72),
+    Name = 'Execute', BackgroundColor3 = Color3.fromRGB(52, 74, 108),
     BorderSizePixel = 0, Size = UDim2.new(1, -14, 0, 26),
     Position = UDim2.new(0, 7, 1, -32), Text = 'START COPYMAP',
     TextColor3 = BLUE, TextSize = 12, FontFace = font(Enum.FontWeight.Bold), ZIndex = 10,
@@ -190,7 +253,7 @@ corner(G2L['exec'], 6)
 
 -- Tap the status line to view the complete error or output path on mobile.
 local details = create('ScrollingFrame', G2L['13'], {
-    Name = 'Details', BackgroundColor3 = Color3.fromRGB(30, 30, 44),
+    Name = 'Details', BackgroundColor3 = Color3.fromRGB(52, 74, 108),
     BorderSizePixel = 0, Size = G2L['27'].Size, Position = G2L['27'].Position,
     ScrollBarThickness = 2, ScrollBarImageColor3 = BLUE,
     AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(0, 0, 0, 0),
@@ -201,7 +264,7 @@ local detailText = create('TextLabel', details, {
     Name = 'Message', BackgroundTransparency = 1, BorderSizePixel = 0,
     Position = UDim2.new(0, 8, 0, 8), Size = UDim2.new(1, -20, 0, 0),
     AutomaticSize = Enum.AutomaticSize.Y, Text = '', TextSize = 11,
-    TextColor3 = Color3.fromRGB(210, 210, 230), TextWrapped = true,
+    TextColor3 = Color3.fromRGB(255, 255, 255), TextWrapped = true,
     TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
     FontFace = font(Enum.FontWeight.Regular), ZIndex = 21,
 })
@@ -217,7 +280,7 @@ for index, definition in ipairs(OptionDefinitions) do
     local name, default, unsupported = definition[1], definition[2], definition[3]
     if not unsupported then Options[name] = default end
     local row = create('Frame', G2L['27'], {
-        Name = name, BackgroundColor3 = Color3.fromRGB(30, 30, 44),
+        Name = name, BackgroundColor3 = Color3.fromRGB(52, 74, 108),
         BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 28), LayoutOrder = index, ZIndex = 5,
     })
     corner(row, 6)
@@ -225,18 +288,18 @@ for index, definition in ipairs(OptionDefinitions) do
         BackgroundTransparency = 1, BorderSizePixel = 0,
         Size = UDim2.new(1, -44, 1, 0), Position = UDim2.new(0, 8, 0, 0),
         Text = name .. (unsupported and ' *' or ''),
-        TextColor3 = unsupported and MUTED or Color3.fromRGB(210, 210, 230),
+        TextColor3 = unsupported and MUTED or Color3.fromRGB(255, 255, 255),
         TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left,
         FontFace = font(Enum.FontWeight.Medium), ZIndex = 6,
     })
     local track = create('Frame', row, {
-        Name = 'Toggle', BackgroundColor3 = Color3.fromRGB(40, 40, 58),
+        Name = 'Toggle', BackgroundColor3 = Color3.fromRGB(52, 74, 108),
         BorderSizePixel = 0, Size = UDim2.new(0, 28, 0, 15),
         Position = UDim2.new(1, -34, 0.5, -7), ZIndex = 6,
     })
     corner(track, 8)
     local ball = create('Frame', track, {
-        Name = 'Ball', BackgroundColor3 = Color3.fromRGB(130, 130, 160),
+        Name = 'Ball', BackgroundColor3 = Color3.fromRGB(110, 135, 175),
         BorderSizePixel = 0, Size = UDim2.new(0, 10, 0, 10),
         Position = UDim2.new(0, 2, 0.5, -5), ZIndex = 7,
     })
@@ -250,8 +313,8 @@ for index, definition in ipairs(OptionDefinitions) do
         if animate then
             TweenService:Create(ball, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {Position = position}):Play()
         else ball.Position = position end
-        track.BackgroundColor3 = state and Color3.fromRGB(20, 45, 90) or Color3.fromRGB(40, 40, 58)
-        ball.BackgroundColor3 = state and BLUE or Color3.fromRGB(130, 130, 160)
+        track.BackgroundColor3 = state and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(52, 74, 108)
+        ball.BackgroundColor3 = state and BLUE or Color3.fromRGB(110, 135, 175)
     end
     setState(not unsupported and default, false)
     connect(click.Activated, function()

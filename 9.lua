@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -349,7 +412,7 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Parent = ScreenGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 MainFrame.BorderSizePixel = 0
 MainFrame.Position = UDim2.new(0.5, -125, 0.5, -120)
 MainFrame.Size = UDim2.new(0, 250, 0, 240)
@@ -369,7 +432,7 @@ MainCorner.CornerRadius = UDim.new(0, 10)
 local TitleBar = Instance.new("Frame")
 TitleBar.Name = "TitleBar"
 TitleBar.Parent = MainFrame
-TitleBar.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+TitleBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TitleBar.BorderSizePixel = 0
 TitleBar.Size = UDim2.new(1, 0, 0, 28)
 
@@ -418,7 +481,7 @@ end)
 local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Name = "MinimizeBtn"
 MinimizeBtn.Parent = TitleBar
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MinimizeBtn.BorderSizePixel = 0
 MinimizeBtn.Position = UDim2.new(1, -48, 0.5, -8)
 MinimizeBtn.Size = UDim2.new(0, 18, 0, 18)
@@ -451,7 +514,7 @@ CloseCorner.CornerRadius = UDim.new(0, 4)
 -- Warning Label (Lebih compact)
 local WarningLabel = Instance.new("TextLabel")
 WarningLabel.Parent = MainFrame
-WarningLabel.BackgroundColor3 = Color3.fromRGB(40, 25, 20)
+WarningLabel.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 WarningLabel.BorderSizePixel = 0
 WarningLabel.Position = UDim2.new(0, 6, 0, 34)
 WarningLabel.Size = UDim2.new(1, -12, 0, 32)
@@ -469,7 +532,7 @@ WarnCorner.CornerRadius = UDim.new(0, 5)
 -- Info Label
 local InfoLabel = Instance.new("TextLabel")
 InfoLabel.Parent = MainFrame
-InfoLabel.BackgroundColor3 = Color3.fromRGB(20, 30, 25)
+InfoLabel.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 InfoLabel.BorderSizePixel = 0
 InfoLabel.Position = UDim2.new(0, 6, 0, 72)
 InfoLabel.Size = UDim2.new(1, -12, 0, 22)
@@ -530,7 +593,7 @@ ContentFrame.Size = UDim2.new(1, -12, 1, -106)
 local FloatingBtn = Instance.new("TextButton")
 FloatingBtn.Name = "FloatingBtn"
 FloatingBtn.Parent = ScreenGui
-FloatingBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FloatingBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 FloatingBtn.BorderSizePixel = 0
 FloatingBtn.Position = UDim2.new(0, 15, 0, 60)
 FloatingBtn.Size = UDim2.new(0, 41, 0, 41)
@@ -578,7 +641,7 @@ local partsDeleted = 0
 local function createButton(text, callback)
     local Button = Instance.new("TextButton")
     Button.Parent = ContentFrame
-    Button.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+    Button.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     Button.BorderSizePixel = 0
     Button.Position = UDim2.new(0, 0, 0, yPos)
     Button.Size = UDim2.new(1, 0, 0, 26)
@@ -597,7 +660,7 @@ local function createButton(text, callback)
     end)
     
     Button.MouseLeave:Connect(function()
-        TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 35, 45)}):Play()
+        TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(52, 74, 108)}):Play()
     end)
     
     Button.MouseButton1Click:Connect(callback)

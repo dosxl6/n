@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local LocalPlayer = Players.LocalPlayer
@@ -13,7 +76,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 240, 0, 150)
 MainFrame.Position = UDim2.new(0.5, -120, 0.5, -75)
-MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -34,7 +97,7 @@ MainStroke.Parent = MainFrame
 local Header = Instance.new("Frame")
 Header.Name = "Header"
 Header.Size = UDim2.new(1, 0, 0, 32)
-Header.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+Header.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 Header.BorderSizePixel = 0
 Header.Parent = MainFrame
 
@@ -45,7 +108,7 @@ HeaderCorner.Parent = Header
 local HeaderFix = Instance.new("Frame")
 HeaderFix.Size = UDim2.new(1, 0, 0, 10)
 HeaderFix.Position = UDim2.new(0, 0, 1, -10)
-HeaderFix.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+HeaderFix.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 HeaderFix.BorderSizePixel = 0
 HeaderFix.Parent = Header
 
@@ -67,9 +130,9 @@ local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Name = "MinimizeBtn"
 MinimizeBtn.Size = UDim2.new(0, 24, 0, 24)
 MinimizeBtn.Position = UDim2.new(1, -54, 0.5, -12)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 MinimizeBtn.Text = "–"
-MinimizeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 MinimizeBtn.TextSize = 14
 MinimizeBtn.Font = Enum.Font.GothamBold
 MinimizeBtn.BorderSizePixel = 0
@@ -85,7 +148,7 @@ local CloseBtn = Instance.new("TextButton")
 CloseBtn.Name = "CloseBtn"
 CloseBtn.Size = UDim2.new(0, 24, 0, 24)
 CloseBtn.Position = UDim2.new(1, -28, 0.5, -12)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
 CloseBtn.TextSize = 12
@@ -100,11 +163,11 @@ CloseCorner.Parent = CloseBtn
 
 -- Hover Effects for Buttons
 MinimizeBtn.MouseEnter:Connect(function()
-    MinimizeBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+    MinimizeBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 end)
 
 MinimizeBtn.MouseLeave:Connect(function()
-    MinimizeBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    MinimizeBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 end)
 
 CloseBtn.MouseEnter:Connect(function()
@@ -112,7 +175,7 @@ CloseBtn.MouseEnter:Connect(function()
 end)
 
 CloseBtn.MouseLeave:Connect(function()
-    CloseBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    CloseBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 end)
 
 -- Minimized Button
@@ -120,7 +183,7 @@ local MinimizedBtn = Instance.new("TextButton")
 MinimizedBtn.Name = "MinimizedBtn"
 MinimizedBtn.Size = UDim2.new(0, 38, 0, 38)
 MinimizedBtn.Position = UDim2.new(1, -60, 0.5, -19)
-MinimizedBtn.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+MinimizedBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MinimizedBtn.Text = "🌐"
 MinimizedBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
 MinimizedBtn.TextSize = 18
@@ -163,7 +226,7 @@ InfoLabel.Size = UDim2.new(1, 0, 0, 18)
 InfoLabel.Position = UDim2.new(0, 0, 0, 2)
 InfoLabel.BackgroundTransparency = 1
 InfoLabel.Text = "🇮🇩 Indonesian → 🇬🇧 English"
-InfoLabel.TextColor3 = Color3.fromRGB(150, 150, 160)
+InfoLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 InfoLabel.TextSize = 11
 InfoLabel.Font = Enum.Font.Gotham
 InfoLabel.Parent = ContentFrame
@@ -173,13 +236,13 @@ local InputBox = Instance.new("TextBox")
 InputBox.Name = "InputBox"
 InputBox.Size = UDim2.new(1, 0, 0, 42)
 InputBox.Position = UDim2.new(0, 0, 0, 22)
-InputBox.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+InputBox.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 InputBox.Text = ""
-InputBox.TextColor3 = Color3.fromRGB(220, 220, 230)
+InputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 InputBox.TextSize = 12
 InputBox.Font = Enum.Font.Gotham
 InputBox.PlaceholderText = "Ketik pesan disini..."
-InputBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 110)
+InputBox.PlaceholderColor3 = Color3.fromRGB(110, 135, 175)
 InputBox.TextWrapped = true
 InputBox.TextXAlignment = Enum.TextXAlignment.Left
 InputBox.TextYAlignment = Enum.TextYAlignment.Top
@@ -215,9 +278,9 @@ local LanguageBtn = Instance.new("TextButton")
 LanguageBtn.Name = "LanguageBtn"
 LanguageBtn.Size = UDim2.new(0.38, -2, 0, 34)
 LanguageBtn.Position = UDim2.new(0.62, 4, 0, 70)
-LanguageBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+LanguageBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 LanguageBtn.Text = "🇬🇧 EN"
-LanguageBtn.TextColor3 = Color3.fromRGB(220, 220, 230)
+LanguageBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 LanguageBtn.TextSize = 12
 LanguageBtn.Font = Enum.Font.GothamSemibold
 LanguageBtn.BorderSizePixel = 0
@@ -230,7 +293,7 @@ LanguageCorner.Parent = LanguageBtn
 
 -- Button Hover Effects
 TranslateBtn.MouseEnter:Connect(function()
-    TranslateBtn.BackgroundColor3 = Color3.fromRGB(85, 145, 255)
+    TranslateBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 end)
 
 TranslateBtn.MouseLeave:Connect(function()
@@ -238,11 +301,11 @@ TranslateBtn.MouseLeave:Connect(function()
 end)
 
 LanguageBtn.MouseEnter:Connect(function()
-    LanguageBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+    LanguageBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 end)
 
 LanguageBtn.MouseLeave:Connect(function()
-    LanguageBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    LanguageBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 end)
 
 -- Language Selection Frame (Hidden by default)
@@ -250,7 +313,7 @@ local LanguageFrame = Instance.new("Frame")
 LanguageFrame.Name = "LanguageFrame"
 LanguageFrame.Size = UDim2.new(0, 220, 0, 240)
 LanguageFrame.Position = UDim2.new(0.5, -110, 0.5, -120)
-LanguageFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+LanguageFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 LanguageFrame.BorderSizePixel = 0
 LanguageFrame.Visible = false
 LanguageFrame.Parent = ScreenGui
@@ -269,7 +332,7 @@ LanguageFrameStroke.Parent = LanguageFrame
 local LangHeader = Instance.new("Frame")
 LangHeader.Name = "LangHeader"
 LangHeader.Size = UDim2.new(1, 0, 0, 32)
-LangHeader.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+LangHeader.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 LangHeader.BorderSizePixel = 0
 LangHeader.Parent = LanguageFrame
 
@@ -280,7 +343,7 @@ LangHeaderCorner.Parent = LangHeader
 local LangHeaderFix = Instance.new("Frame")
 LangHeaderFix.Size = UDim2.new(1, 0, 0, 10)
 LangHeaderFix.Position = UDim2.new(0, 0, 1, -10)
-LangHeaderFix.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+LangHeaderFix.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 LangHeaderFix.BorderSizePixel = 0
 LangHeaderFix.Parent = LangHeader
 
@@ -300,7 +363,7 @@ local LangCloseBtn = Instance.new("TextButton")
 LangCloseBtn.Name = "LangCloseBtn"
 LangCloseBtn.Size = UDim2.new(0, 24, 0, 24)
 LangCloseBtn.Position = UDim2.new(1, -28, 0.5, -12)
-LangCloseBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+LangCloseBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 LangCloseBtn.Text = "X"
 LangCloseBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
 LangCloseBtn.TextSize = 12
@@ -318,7 +381,7 @@ LangCloseBtn.MouseEnter:Connect(function()
 end)
 
 LangCloseBtn.MouseLeave:Connect(function()
-    LangCloseBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    LangCloseBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 end)
 
 -- Scroll Frame for Languages
@@ -326,7 +389,7 @@ local ScrollFrame = Instance.new("ScrollingFrame")
 ScrollFrame.Name = "ScrollFrame"
 ScrollFrame.Size = UDim2.new(1, -16, 1, -42)
 ScrollFrame.Position = UDim2.new(0, 8, 0, 36)
-ScrollFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+ScrollFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 ScrollFrame.BorderSizePixel = 0
 ScrollFrame.ScrollBarThickness = 4
 ScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 130, 255)
@@ -370,9 +433,9 @@ for i, lang in ipairs(languages) do
     local LangOptionBtn = Instance.new("TextButton")
     LangOptionBtn.Name = "Lang_" .. lang.code
     LangOptionBtn.Size = UDim2.new(1, -8, 0, 32)
-    LangOptionBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 45)
+    LangOptionBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     LangOptionBtn.Text = lang.flag .. " " .. lang.name
-    LangOptionBtn.TextColor3 = Color3.fromRGB(220, 220, 230)
+    LangOptionBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     LangOptionBtn.TextSize = 12
     LangOptionBtn.Font = Enum.Font.Gotham
     LangOptionBtn.BorderSizePixel = 0
@@ -396,20 +459,20 @@ for i, lang in ipairs(languages) do
         -- Visual feedback
         LangOptionBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
         task.wait(0.15)
-        LangOptionBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 45)
+        LangOptionBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
         
         -- Close language frame
         LanguageFrame.Visible = false
-        LanguageBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+        LanguageBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     end)
     
     -- Hover effect
     LangOptionBtn.MouseEnter:Connect(function()
-        LangOptionBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+        LangOptionBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     end)
     
     LangOptionBtn.MouseLeave:Connect(function()
-        LangOptionBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 45)
+        LangOptionBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     end)
 end
 
@@ -423,14 +486,14 @@ LanguageBtn.MouseButton1Click:Connect(function()
     if LanguageFrame.Visible then
         LanguageBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
     else
-        LanguageBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+        LanguageBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     end
 end)
 
 -- Language Close Button
 LangCloseBtn.MouseButton1Click:Connect(function()
     LanguageFrame.Visible = false
-    LanguageBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    LanguageBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 end)
 
 -- Google Translate API Function
@@ -538,7 +601,7 @@ TranslateBtn.MouseButton1Click:Connect(function()
     
     if indonesianText and indonesianText ~= "" then
         TranslateBtn.Text = "Tunggu..."
-        TranslateBtn.BackgroundColor3 = Color3.fromRGB(100, 100, 150)
+        TranslateBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
         
         local englishText = translateText(indonesianText)
         

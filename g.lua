@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local Screen = setmetatable({}, {
 __index = function(_, key)
     local cam = workspace.CurrentCamera
@@ -177,7 +240,7 @@ local minimizeBall = Instance.new("TextButton")
 minimizeBall.Name = "MinimizeBall"
 minimizeBall.Size = UDim2.new(0, 70, 0, 70)
 minimizeBall.Position = UDim2.new(0.9, -scale("X", 30), 0.1, 0)
-minimizeBall.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+minimizeBall.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 minimizeBall.Text = "💃"
 minimizeBall.TextSize = 20
 minimizeBall.Font = Enum.Font.GothamBold
@@ -194,7 +257,7 @@ createCorner(minimizeBall, 12)
 local mainContainer = Instance.new("Frame")
 mainContainer.Size = UDim2.new(0, scale("X", 600), 0, scale("Y", 400))
 mainContainer.Position = UDim2.new(0.5, -scale("X", 300), 0.5, -scale("Y", 200))
-mainContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+mainContainer.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 mainContainer.Active = true
 mainContainer.Draggable = true
 mainContainer.Parent = gui
@@ -208,7 +271,7 @@ local originalSize = mainContainer.Size
 -- Title
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, 0, 0, scale("Y", 36))
-title.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+title.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 title.Text = "SIEXTHER EMOTE"
 title.TextColor3 = Color3.fromRGB(70, 130, 255)
 title.Font = Enum.Font.GothamBold
@@ -236,7 +299,7 @@ local minimizeBtn = Instance.new("TextButton")
 minimizeBtn.Name = "MinimizeButton"
 minimizeBtn.Size = UDim2.new(0, scale("X", 30), 0, scale("Y", 30))
 minimizeBtn.Position = UDim2.new(1, -scale("X", 72), 0, scale("Y", 3))
-minimizeBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 minimizeBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
 minimizeBtn.TextScaled = true
 minimizeBtn.Font = Enum.Font.GothamBold
@@ -302,7 +365,7 @@ end)
 local catalogTabBtn = Instance.new("TextButton")
 catalogTabBtn.Size = UDim2.new(0.3, 0, 0, scale("Y", 24))
 catalogTabBtn.Position = UDim2.new(0.05, 0, 0, scale("Y", 40))
-catalogTabBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+catalogTabBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 catalogTabBtn.Text = "Catalog"
 catalogTabBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
 catalogTabBtn.Font = Enum.Font.GothamBold
@@ -314,7 +377,7 @@ createStroke(catalogTabBtn, 2, Color3.fromRGB(70, 130, 255))
 local savedTabBtn = Instance.new("TextButton")
 savedTabBtn.Size = UDim2.new(0.3, 0, 0, scale("Y", 24))
 savedTabBtn.Position = UDim2.new(0.35, 0, 0, scale("Y", 40))
-savedTabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+savedTabBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 savedTabBtn.Text = "Saved"
 savedTabBtn.TextColor3 = Color3.new(0.8, 0.8, 0.8)
 savedTabBtn.Font = Enum.Font.GothamBold
@@ -344,7 +407,7 @@ local searchBox = Instance.new("TextBox")
 searchBox.Size = UDim2.new(0.6, -scale("X", 8), 0, scale("Y", 28))
 searchBox.Position = UDim2.new(0, scale("X", 8), 0, 0)
 searchBox.PlaceholderText = "Search..."
-searchBox.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+searchBox.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 searchBox.TextColor3 = Color3.new(1, 1, 1)
 searchBox.Font = Enum.Font.Gotham
 searchBox.TextScaled = true
@@ -357,7 +420,7 @@ createCorner(searchBox, 6)
 local searchBtn = Instance.new("TextButton")
 searchBtn.Size = UDim2.new(0.2, -scale("X", 4), 0, scale("Y", 28))
 searchBtn.Position = UDim2.new(0.6, scale("X", 4), 0, 0)
-searchBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+searchBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 searchBtn.Text = "Search"
 searchBtn.Font = Enum.Font.GothamBold
 searchBtn.TextScaled = true
@@ -371,7 +434,7 @@ createCorner(searchBtn, 6)
 local sortBtn = Instance.new("TextButton")
 sortBtn.Size = UDim2.new(0.2, -scale("X", 8), 0, scale("Y", 28))
 sortBtn.Position = UDim2.new(0.8, scale("X", 4), 0, 0)
-sortBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+sortBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 sortBtn.Text = "Sort: Relevance"
 sortBtn.Font = Enum.Font.GothamBold
 sortBtn.TextScaled = true
@@ -412,7 +475,7 @@ layout.Parent = scroll
 local prevBtn = Instance.new("TextButton")
 prevBtn.Size = UDim2.new(0.4, -scale("X", 6), 0, scale("Y", 32))
 prevBtn.Position = UDim2.new(0, scale("X", 4), 1, -scale("Y", 36))
-prevBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+prevBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 prevBtn.Text = "< Prev"
 prevBtn.Font = Enum.Font.GothamBold
 prevBtn.TextScaled = true
@@ -425,7 +488,7 @@ createCorner(prevBtn, 6)
 local nextBtn = Instance.new("TextButton")
 nextBtn.Size = UDim2.new(0.4, -scale("X", 6), 0, scale("Y", 32))
 nextBtn.Position = UDim2.new(0.6, scale("X", 2), 1, -scale("Y", 36))
-nextBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+nextBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 nextBtn.Text = "Next >"
 nextBtn.Font = Enum.Font.GothamBold
 nextBtn.TextScaled = true
@@ -531,7 +594,7 @@ local function createSlider(name, min, max, default)
 
     local bg = Instance.new("Frame")
     bg.Size = UDim2.new(1, 0, 1, 0)
-    bg.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    bg.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     bg.Parent = container
     Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 8)
     
@@ -550,7 +613,7 @@ local function createSlider(name, min, max, default)
     local textBox = Instance.new("TextBox")
     textBox.Size = UDim2.new(0.5, -scale("X", 20), 0, scale("Y", 20))
     textBox.Position = UDim2.new(0.5, scale("X", 10), 0, scale("Y", 5))
-    textBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    textBox.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     textBox.Text = tostring(Settings[name])
     textBox.TextColor3 = Color3.new(1, 1, 1)
     textBox.Font = Enum.Font.Gotham
@@ -562,7 +625,7 @@ local function createSlider(name, min, max, default)
     local sliderBar = Instance.new("Frame")
     sliderBar.Size = UDim2.new(1, -scale("X", 40), 0, scale("Y", 12))
     sliderBar.Position = UDim2.new(0, scale("X", 20), 0, scale("Y", 35))
-    sliderBar.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    sliderBar.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     sliderBar.Parent = bg
     Instance.new("UICorner", sliderBar).CornerRadius = UDim.new(0, 6)
 
@@ -659,7 +722,7 @@ end
 local function createToggle(name)
     local container = Instance.new("Frame")
     container.Size = UDim2.new(1, 0, 0, scale("Y", 40))
-    container.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    container.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     container.Parent = scrollFrame
     Instance.new("UICorner", container).CornerRadius = UDim.new(0, 6)
     
@@ -678,7 +741,7 @@ local function createToggle(name)
     local toggleBtn = Instance.new("TextButton")
     toggleBtn.Size = UDim2.new(0, scale("X", 60), 0, scale("Y", 24))
     toggleBtn.Position = UDim2.new(1, -scale("X", 70), 0.5, -scale("Y", 12))
-    toggleBtn.BackgroundColor3 = Settings[name] and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(50, 50, 60)
+    toggleBtn.BackgroundColor3 = Settings[name] and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(64, 88, 128)
     toggleBtn.Text = Settings[name] and "ON" or "OFF"
     toggleBtn.TextColor3 = Color3.new(1, 1, 1)
     toggleBtn.Font = Enum.Font.GothamBold
@@ -693,7 +756,7 @@ local function createToggle(name)
             toggleBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
         else
             toggleBtn.Text = "OFF"
-            toggleBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+            toggleBtn.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
         end
     end)
 end
@@ -842,7 +905,7 @@ end
 local function createCard(item)
     local card = Instance.new("Frame")
     card.Size = UDim2.new(0, scale("X", 120), 0, scale("Y", 180))
-    card.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    card.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 
     createCorner(card, 8)
     
@@ -878,7 +941,7 @@ local function createCard(item)
     local playBtn = Instance.new("TextButton")
     playBtn.Size = UDim2.new(0.45, -scale("X", 5), 0, scale("Y", 24))
     playBtn.Position = UDim2.new(0, scale("X", 5), 1, -scale("Y", 29))
-    playBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    playBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     playBtn.Text = "Play"
     playBtn.Font = Enum.Font.GothamBold
     playBtn.TextScaled = true
@@ -895,7 +958,7 @@ local function createCard(item)
     local saveBtn = Instance.new("TextButton")
     saveBtn.Size = UDim2.new(0.45, -scale("X", 5), 0, scale("Y", 24))
     saveBtn.Position = UDim2.new(0.55, 0, 1, -scale("Y", 29))
-    saveBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    saveBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     saveBtn.Text = "Save"
     saveBtn.Font = Enum.Font.GothamBold
     saveBtn.TextScaled = true
@@ -941,7 +1004,7 @@ end
 local function createSavedCard(item)
     local card = Instance.new("Frame")
     card.Size = UDim2.new(0, scale("X", 120), 0, scale("Y", 180))
-    card.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    card.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 
     createCorner(card, 8)
     
@@ -978,7 +1041,7 @@ local function createSavedCard(item)
     local playBtn = Instance.new("TextButton")
     playBtn.Size = UDim2.new(0.45, -scale("X", 5), 0, scale("Y", 24))
     playBtn.Position = UDim2.new(0, scale("X", 5), 1, -scale("Y", 29))
-    playBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    playBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     playBtn.Text = "Play"
     playBtn.Font = Enum.Font.GothamBold
     playBtn.TextScaled = true
@@ -995,7 +1058,7 @@ local function createSavedCard(item)
     local removeBtn = Instance.new("TextButton")
     removeBtn.Size = UDim2.new(0.45, -scale("X", 5), 0, scale("Y", 24))
     removeBtn.Position = UDim2.new(0.55, 0, 1, -scale("Y", 29))
-    removeBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    removeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     removeBtn.Text = "Remove"
     removeBtn.Font = Enum.Font.GothamBold
     removeBtn.TextScaled = true
@@ -1162,10 +1225,10 @@ end)
 catalogTabBtn.MouseButton1Click:Connect(function()
     catalogFrame.Visible = true
     savedFrame.Visible = false
-    catalogTabBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    catalogTabBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     catalogTabBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
     catalogTabBtn:FindFirstChildOfClass("UIStroke").Color = Color3.fromRGB(70, 130, 255)
-    savedTabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    savedTabBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     savedTabBtn.TextColor3 = Color3.new(0.8, 0.8, 0.8)
     savedTabBtn:FindFirstChildOfClass("UIStroke").Color = Color3.fromRGB(50, 50, 60)
 end)
@@ -1173,10 +1236,10 @@ end)
 savedTabBtn.MouseButton1Click:Connect(function()
     catalogFrame.Visible = false
     savedFrame.Visible = true
-    catalogTabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    catalogTabBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     catalogTabBtn.TextColor3 = Color3.new(0.8, 0.8, 0.8)
     catalogTabBtn:FindFirstChildOfClass("UIStroke").Color = Color3.fromRGB(50, 50, 60)
-    savedTabBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    savedTabBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     savedTabBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
     savedTabBtn:FindFirstChildOfClass("UIStroke").Color = Color3.fromRGB(70, 130, 255)
     refreshSavedTab()

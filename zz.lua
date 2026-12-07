@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 
 local Players = game:GetService("Players")
@@ -19,7 +82,7 @@ local Main = Instance.new("Frame")
 Main.Name = "Main"
 Main.Size = UDim2.new(0, 220, 0, 280)
 Main.Position = UDim2.new(0.5, -110, 0.5, -140)
-Main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+Main.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 Main.BorderSizePixel = 0
 Main.Parent = ScreenGui
 
@@ -36,7 +99,7 @@ MainStroke.Parent = Main
 local Title = Instance.new("Frame")
 Title.Name = "Title"
 Title.Size = UDim2.new(1, 0, 0, 28)
-Title.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+Title.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 Title.BorderSizePixel = 0
 Title.Active = true
 Title.Parent = Main
@@ -48,7 +111,7 @@ TitleCorner.Parent = Title
 local TitleFix = Instance.new("Frame")
 TitleFix.Size = UDim2.new(1, 0, 0, 10)
 TitleFix.Position = UDim2.new(0, 0, 1, -10)
-TitleFix.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+TitleFix.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TitleFix.BorderSizePixel = 0
 TitleFix.Parent = Title
 
@@ -68,7 +131,7 @@ local CloseButton = Instance.new("TextButton")
 CloseButton.Name = "CloseButton"
 CloseButton.Size = UDim2.new(0, 22, 0, 22)
 CloseButton.Position = UDim2.new(1, -26, 0, 3)
-CloseButton.BackgroundColor3 = Color3.fromRGB(35, 35, 46)
+CloseButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 CloseButton.Text = "X"
 CloseButton.TextColor3 = Color3.fromRGB(255, 90, 90)
 CloseButton.Font = Enum.Font.GothamBold
@@ -91,7 +154,7 @@ StatusLabel.BackgroundTransparency = 1
 StatusLabel.Size = UDim2.new(1, -16, 0, 16)
 StatusLabel.Position = UDim2.new(0, 8, 0, 32)
 StatusLabel.Text = "Menjalankan tes..."
-StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 195)
+StatusLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 StatusLabel.Font = Enum.Font.Gotham
 StatusLabel.TextSize = 11
 StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -102,7 +165,7 @@ local ScrollFrame = Instance.new("ScrollingFrame")
 ScrollFrame.Name = "ResultList"
 ScrollFrame.Size = UDim2.new(1, -16, 1, -56)
 ScrollFrame.Position = UDim2.new(0, 8, 0, 50)
-ScrollFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+ScrollFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 ScrollFrame.BorderSizePixel = 0
 ScrollFrame.ScrollBarThickness = 3
 ScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 130, 255)
@@ -179,7 +242,7 @@ local function test(name, func)
     label.Text = name
     label.Font = Enum.Font.Gotham
     label.TextSize = 12
-    label.TextColor3 = Color3.fromRGB(200, 200, 210)
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = row
 

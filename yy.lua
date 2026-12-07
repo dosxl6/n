@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local TweenService     = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Lighting         = game:GetService("Lighting")
@@ -5,12 +68,12 @@ local Players          = game:GetService("Players")
 local LP               = Players.LocalPlayer
 
 
-local BG     = Color3.fromRGB(25, 25, 35)
-local DARK   = Color3.fromRGB(18, 18, 28)
+local BG     = Color3.fromRGB(43, 62, 91)
+local DARK   = Color3.fromRGB(43, 62, 91)
 local ACCENT = Color3.fromRGB(70, 130, 255)
-local BTN    = Color3.fromRGB(35, 35, 52)
-local BTN_ON = Color3.fromRGB(26, 45, 85)
-local TEXT   = Color3.fromRGB(210, 215, 255)
+local BTN    = Color3.fromRGB(52, 74, 108)
+local BTN_ON = Color3.fromRGB(70, 130, 255)
+local TEXT   = Color3.fromRGB(255, 255, 255)
 local MUTED  = Color3.fromRGB(110, 115, 165)
 
 -- ── Lighting helpers ─────────────────────────
@@ -335,7 +398,7 @@ strk(ACCENT, 1.5, 0.25, Main)
 -- subtle inner gradient
 mk("UIGradient", {
     Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 30, 45)),
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(52, 74, 108)),
         ColorSequenceKeypoint.new(1, BG),
     }),
     Rotation = 135,
@@ -400,10 +463,10 @@ mk("TextLabel", {
 local MinBtn = mk("TextButton", {
     Size             = UDim2.new(0, 23, 0, 23),
     Position         = UDim2.new(1, -50, 0.5, -11),
-    BackgroundColor3 = Color3.fromRGB(42, 42, 62),
+    BackgroundColor3 = Color3.fromRGB(52, 74, 108),
     BorderSizePixel  = 0,
     Text             = "–",
-    TextColor3       = Color3.fromRGB(180, 185, 255),
+    TextColor3       = Color3.fromRGB(100, 200, 255),
     TextSize         = 14,
     Font             = Enum.Font.GothamBold,
     ZIndex           = 6,
@@ -415,7 +478,7 @@ rnd(6, MinBtn)
 local CloseBtn = mk("TextButton", {
     Size             = UDim2.new(0, 23, 0, 23),
     Position         = UDim2.new(1, -25, 0.5, -11),
-    BackgroundColor3 = Color3.fromRGB(42, 42, 62),
+    BackgroundColor3 = Color3.fromRGB(52, 74, 108),
     BorderSizePixel  = 0,
     Text             = "X",
     TextColor3       = Color3.fromRGB(255, 85, 85),
@@ -429,10 +492,10 @@ rnd(6, CloseBtn)
 -- button hover effects
 for _, b in pairs({MinBtn, CloseBtn}) do
     b.MouseEnter:Connect(function()
-        TweenService:Create(b, TI(0.12), {BackgroundColor3 = Color3.fromRGB(55, 55, 78)}):Play()
+        TweenService:Create(b, TI(0.12), {BackgroundColor3 = Color3.fromRGB(64, 88, 128)}):Play()
     end)
     b.MouseLeave:Connect(function()
-        TweenService:Create(b, TI(0.12), {BackgroundColor3 = Color3.fromRGB(42, 42, 62)}):Play()
+        TweenService:Create(b, TI(0.12), {BackgroundColor3 = Color3.fromRGB(52, 74, 108)}):Play()
     end)
 end
 
@@ -524,7 +587,7 @@ local function refreshBtn(data)
     end
     if pill then
         TweenService:Create(pill, tw, {
-            BackgroundColor3 = isOn and Color3.fromRGB(18, 35, 68) or Color3.fromRGB(38, 38, 58)
+            BackgroundColor3 = isOn and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(52, 74, 108)
         }):Play()
     end
     if pst then
@@ -536,7 +599,7 @@ local function refreshBtn(data)
     if ind then
         TweenService:Create(ind, tw, {
             Position         = isOn and UDim2.new(1, -15, 0.5, -6) or UDim2.new(0, 3, 0.5, -6),
-            BackgroundColor3 = isOn and ACCENT or Color3.fromRGB(62, 62, 88),
+            BackgroundColor3 = isOn and ACCENT or Color3.fromRGB(64, 88, 128),
         }):Play()
     end
     if plbl then
@@ -600,7 +663,7 @@ for i, data in ipairs(SHADERS) do
         Name             = "Pill",
         Size             = UDim2.new(0, 40, 0, 20),
         Position         = UDim2.new(1, -46, 0.5, -10),
-        BackgroundColor3 = Color3.fromRGB(38, 38, 58),
+        BackgroundColor3 = Color3.fromRGB(52, 74, 108),
         BorderSizePixel  = 0,
         ZIndex           = 5,
     }, Btn)
@@ -612,7 +675,7 @@ for i, data in ipairs(SHADERS) do
         Name             = "Ind",
         Size             = UDim2.new(0, 12, 0, 12),
         Position         = UDim2.new(0, 3, 0.5, -6),
-        BackgroundColor3 = Color3.fromRGB(62, 62, 88),
+        BackgroundColor3 = Color3.fromRGB(64, 88, 128),
         BorderSizePixel  = 0,
         ZIndex           = 6,
     }, Pill)
@@ -636,7 +699,7 @@ for i, data in ipairs(SHADERS) do
     -- hover
     Btn.MouseEnter:Connect(function()
         if not activeState[data.name] then
-            TweenService:Create(Btn, TI(0.12), {BackgroundColor3 = Color3.fromRGB(40, 40, 58)}):Play()
+            TweenService:Create(Btn, TI(0.12), {BackgroundColor3 = Color3.fromRGB(52, 74, 108)}):Play()
         end
     end)
     Btn.MouseLeave:Connect(function()
@@ -660,7 +723,7 @@ local FloatBtn = mk("TextButton", {
     Name             = "FloatBtn",
     Size             = UDim2.new(0, 40, 0, 40),
     Position         = UDim2.new(0, 18, 0.5, -22),
-    BackgroundColor3 = Color3.fromRGB(25, 25, 35),
+    BackgroundColor3 = Color3.fromRGB(43, 62, 91),
     BorderSizePixel  = 0,
     Text             = "🪐",
     TextSize         = 20,

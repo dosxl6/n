@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 if _G.SiextherVD then
     for _, v in pairs(_G.SiextherVD) do pcall(function() v:Disconnect() end) end
     _G.SiextherVD = nil
@@ -30,15 +93,15 @@ end
 
 -- THEME
 local C = {
-    bg      = Color3.fromRGB(25, 25, 35),
-    surface = Color3.fromRGB(20, 20, 32),
-    card    = Color3.fromRGB(26, 26, 40),
+    bg      = Color3.fromRGB(43, 62, 91),
+    surface = Color3.fromRGB(43, 62, 91),
+    card    = Color3.fromRGB(43, 62, 91),
     stroke  = Color3.fromRGB(70, 130, 255),
-    accent  = Color3.fromRGB(100, 180, 255),
-    text    = Color3.fromRGB(230, 230, 240),
+    accent  = Color3.fromRGB(100, 200, 255),
+    text    = Color3.fromRGB(255, 255, 255),
     subtext = Color3.fromRGB(120, 130, 155),
     onClr   = Color3.fromRGB(70, 130, 255),
-    offClr  = Color3.fromRGB(38, 38, 52),
+    offClr  = Color3.fromRGB(52, 74, 108),
     red     = Color3.fromRGB(220, 60, 60),
     redHov  = Color3.fromRGB(255, 80, 80),
     minClr  = Color3.fromRGB(40, 90, 200),
@@ -251,7 +314,7 @@ local function ApplySurvivorESPToChar(char, player)
         distLbl.Position = UDim2.new(0, 0, 0.55, 0)
         distLbl.BackgroundTransparency = 1
         distLbl.Font = Enum.Font.Gotham
-        distLbl.TextColor3 = Color3.fromRGB(160, 190, 255)
+        distLbl.TextColor3 = Color3.fromRGB(100, 200, 255)
         distLbl.TextStrokeTransparency = 0
         distLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
         distLbl.TextSize = 9
@@ -707,7 +770,7 @@ local floatBtn = Instance.new("TextButton")
 floatBtn.Name = "FloatSX"
 floatBtn.Size = UDim2.new(0, 41, 0, 41)
 floatBtn.Position = UDim2.new(0, 18, 0.5, -18)
-floatBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+floatBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 floatBtn.Text = "SX"
 floatBtn.Font = Enum.Font.GothamBold
 floatBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
@@ -779,8 +842,8 @@ stroke(Main, C.stroke, 1.5)
 
 local grad = Instance.new("UIGradient")
 grad.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 22, 38)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 18)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(43, 62, 91)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 44, 68)),
 })
 grad.Rotation = 135
 grad.Parent = Main
@@ -931,7 +994,7 @@ local function Divider(txt)
     local line1 = Instance.new("Frame")
     line1.Size = UDim2.new(0.5, -45, 0, 1)
     line1.Position = UDim2.new(0, 0, 0.5, 0)
-    line1.BackgroundColor3 = Color3.fromRGB(40, 50, 72)
+    line1.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     line1.BorderSizePixel = 0
     line1.Parent = f
 
@@ -949,7 +1012,7 @@ local function Divider(txt)
     local line2 = Instance.new("Frame")
     line2.Size = UDim2.new(0.5, -45, 0, 1)
     line2.Position = UDim2.new(0.5, 45, 0.5, 0)
-    line2.BackgroundColor3 = Color3.fromRGB(40, 50, 72)
+    line2.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
     line2.BorderSizePixel = 0
     line2.Parent = f
 end
@@ -1025,7 +1088,7 @@ local function Slider(txt, min, max, default, cb)
     local track = Instance.new("Frame")
     track.Size = UDim2.new(1, -14, 0, 5)
     track.Position = UDim2.new(0, 7, 0, 26)
-    track.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+    track.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     track.BorderSizePixel = 0
     track.Parent = f
     corner(track, 3)
@@ -1106,7 +1169,7 @@ local function Button(txt, cb)
     lbl2.Parent = btn
 
     btn.MouseEnter:Connect(function()
-        tween(btn, {BackgroundColor3 = Color3.fromRGB(32, 32, 50)})
+        tween(btn, {BackgroundColor3 = Color3.fromRGB(52, 74, 108)})
         tween(arw, {TextColor3 = C.accent})
     end)
     btn.MouseLeave:Connect(function()
@@ -1114,7 +1177,7 @@ local function Button(txt, cb)
         tween(arw, {TextColor3 = C.stroke})
     end)
     btn.MouseButton1Click:Connect(function()
-        tween(btn, {BackgroundColor3 = Color3.fromRGB(40, 60, 100)})
+        tween(btn, {BackgroundColor3 = Color3.fromRGB(70, 130, 255)})
         task.wait(0.12)
         tween(btn, {BackgroundColor3 = C.card})
         task.spawn(cb)

@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- SIEXTHER
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -247,7 +310,7 @@ local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
 mainFrame.Size = UDim2.new(0, 220, 0, 180)
 mainFrame.Position = UDim2.new(0.5, -110, 0.5, -90)
-mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.Draggable = false
@@ -267,7 +330,7 @@ mainStroke.Parent = mainFrame
 local header = Instance.new("Frame")
 header.Name = "Header"
 header.Size = UDim2.new(1, 0, 0, 32)
-header.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+header.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 header.BorderSizePixel = 0
 header.Parent = mainFrame
 
@@ -278,7 +341,7 @@ headerCorner.Parent = header
 local headerFix = Instance.new("Frame")
 headerFix.Size = UDim2.new(1, 0, 0, 10)
 headerFix.Position = UDim2.new(0, 0, 1, -10)
-headerFix.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+headerFix.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 headerFix.BorderSizePixel = 0
 headerFix.Parent = header
 
@@ -300,11 +363,11 @@ local minimizeBtn = Instance.new("TextButton")
 minimizeBtn.Name = "MinimizeBtn"
 minimizeBtn.Size = UDim2.new(0, 24, 0, 24)
 minimizeBtn.Position = UDim2.new(1, -58, 0.5, -12)
-minimizeBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 minimizeBtn.Text = "─"
 minimizeBtn.Font = Enum.Font.GothamBold
 minimizeBtn.TextSize = 14
-minimizeBtn.TextColor3 = Color3.fromRGB(180, 180, 200)
+minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 minimizeBtn.BorderSizePixel = 0
 minimizeBtn.Parent = header
 
@@ -317,7 +380,7 @@ local closeBtn = Instance.new("TextButton")
 closeBtn.Name = "CloseBtn"
 closeBtn.Size = UDim2.new(0, 24, 0, 24)
 closeBtn.Position = UDim2.new(1, -28, 0.5, -12)
-closeBtn.BackgroundColor3 = Color3.fromRGB(30, 25, 25)
+closeBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 closeBtn.Text = "X"
 closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 12
@@ -358,7 +421,7 @@ danceLabel.BackgroundTransparency = 1
 danceLabel.Text = "SHAKE: " .. DanceMoves[1].Name
 danceLabel.Font = Enum.Font.Gotham
 danceLabel.TextSize = 9
-danceLabel.TextColor3 = Color3.fromRGB(150, 180, 220)
+danceLabel.TextColor3 = Color3.fromRGB(100, 200, 255)
 danceLabel.TextXAlignment = Enum.TextXAlignment.Left
 danceLabel.Parent = content
 
@@ -367,7 +430,7 @@ local toggleBtn = Instance.new("TextButton")
 toggleBtn.Name = "ToggleBtn"
 toggleBtn.Size = UDim2.new(1, 0, 0, 28)
 toggleBtn.Position = UDim2.new(0, 0, 0, 42)
-toggleBtn.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 toggleBtn.Text = "SHAKE PARTS"
 toggleBtn.Font = Enum.Font.GothamSemibold
 toggleBtn.TextSize = 11
@@ -384,7 +447,7 @@ local nextDanceBtn = Instance.new("TextButton")
 nextDanceBtn.Name = "NextDanceBtn"
 nextDanceBtn.Size = UDim2.new(1, 0, 0, 28)
 nextDanceBtn.Position = UDim2.new(0, 0, 0, 76)
-nextDanceBtn.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+nextDanceBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 nextDanceBtn.Text = "NEXT SHAKE"
 nextDanceBtn.Font = Enum.Font.GothamSemibold
 nextDanceBtn.TextSize = 11
@@ -401,7 +464,7 @@ local randomBtn = Instance.new("TextButton")
 randomBtn.Name = "RandomBtn"
 randomBtn.Size = UDim2.new(1, 0, 0, 28)
 randomBtn.Position = UDim2.new(0, 0, 0, 110)
-randomBtn.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+randomBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 randomBtn.Text = "RANDOM: OFF"
 randomBtn.Font = Enum.Font.GothamSemibold
 randomBtn.TextSize = 11
@@ -418,7 +481,7 @@ local minimizedBtn = Instance.new("TextButton")
 minimizedBtn.Name = "MinimizedBtn"
 minimizedBtn.Size = UDim2.new(0, 41, 0, 41)
 minimizedBtn.Position = UDim2.new(1, -60, 0, 15)
-minimizedBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+minimizedBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 minimizedBtn.Text = "☠️"
 minimizedBtn.Font = Enum.Font.GothamBold
 minimizedBtn.TextSize = 20
@@ -487,11 +550,11 @@ toggleBtn.MouseButton1Click:Connect(function()
     if Dancing then
         statusLabel.Text = "STATUS: ACTIVATED"
         statusLabel.TextColor3 = Color3.fromRGB(100, 255, 100)
-        toggleBtn.BackgroundColor3 = Color3.fromRGB(25, 35, 45)
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     else
         statusLabel.Text = "STATUS: OFF"
         statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
-        toggleBtn.BackgroundColor3 = Color3.fromRGB(35, 20, 20)
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     end
 end)
 
@@ -509,11 +572,11 @@ randomBtn.MouseButton1Click:Connect(function()
     RandomMode = not RandomMode
     if RandomMode then
         randomBtn.Text = "RANDOM: ON"
-        randomBtn.BackgroundColor3 = Color3.fromRGB(30, 25, 40)
+        randomBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         nextDanceBtn.TextColor3 = Color3.fromRGB(100, 100, 100)
     else
         randomBtn.Text = "RANDOM: OFF"
-        randomBtn.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+        randomBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         nextDanceBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     end
 end)
@@ -540,13 +603,13 @@ end)
 local function addHoverEffect(button)
     button.MouseEnter:Connect(function()
         TweenService:Create(button, TweenInfo.new(0.2), {
-            BackgroundColor3 = Color3.fromRGB(35, 45, 60)
+            BackgroundColor3 = Color3.fromRGB(52, 74, 108)
         }):Play()
     end)
     
     button.MouseLeave:Connect(function()
         TweenService:Create(button, TweenInfo.new(0.2), {
-            BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+            BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         }):Play()
     end)
 end

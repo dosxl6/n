@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -508,7 +571,7 @@ ScreenGui.Parent = game:GetService("CoreGui")
 -- Main Frame (Ukuran disesuaikan tanpa space kosong)
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MainFrame.BorderSizePixel = 0
 MainFrame.Position = UDim2.new(0.5, -135, 0.5, -100)
 MainFrame.Size = UDim2.new(0, 270, 0, 200)
@@ -526,7 +589,7 @@ UICorner.Parent = MainFrame
 -- Floating Button (Hidden by default)
 local FloatingBtn = Instance.new("TextButton")
 FloatingBtn.Name = "FloatingBtn"
-FloatingBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FloatingBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 FloatingBtn.BorderSizePixel = 0
 FloatingBtn.Position = UDim2.new(0, 15, 0.5, -22.5)
 FloatingBtn.Size = UDim2.new(0, 41, 0, 41)
@@ -545,7 +608,7 @@ FloatCorner.Parent = FloatingBtn
 -- Title Bar
 local TitleBar = Instance.new("Frame")
 TitleBar.Name = "TitleBar"
-TitleBar.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+TitleBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TitleBar.BorderSizePixel = 0
 TitleBar.Size = UDim2.new(1, 0, 0, 30)
 TitleBar.Parent = MainFrame
@@ -569,7 +632,7 @@ Title.Parent = TitleBar
 -- Minimize Button
 local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Name = "MinimizeBtn"
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MinimizeBtn.BorderSizePixel = 0
 MinimizeBtn.Position = UDim2.new(1, -53, 0, 4)
 MinimizeBtn.Size = UDim2.new(0, 22, 0, 22)
@@ -626,13 +689,13 @@ Tab1Corner.Parent = Tab1Btn
 
 local Tab2Btn = Instance.new("TextButton")
 Tab2Btn.Name = "Tab2Btn"
-Tab2Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+Tab2Btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 Tab2Btn.BorderSizePixel = 0
 Tab2Btn.Position = UDim2.new(0.52, 2, 0, 4)
 Tab2Btn.Size = UDim2.new(0.48, -10, 0, 24)
 Tab2Btn.Font = Enum.Font.GothamBold
 Tab2Btn.Text = "MORBVEIL"
-Tab2Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+Tab2Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
 Tab2Btn.TextSize = 12
 Tab2Btn.Parent = TabContainer
 
@@ -659,7 +722,7 @@ PartOrbitTab.Parent = ContentFrame
 -- Toggle Button
 local ToggleBtn = Instance.new("TextButton")
 ToggleBtn.Name = "ToggleBtn"
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 ToggleBtn.BorderSizePixel = 0
 ToggleBtn.Position = UDim2.new(0, 0, 0, 0)
 ToggleBtn.Size = UDim2.new(1, 0, 0, 28)
@@ -688,7 +751,7 @@ RadiusLabel.Parent = PartOrbitTab
 
 local RadiusSlider = Instance.new("Frame")
 RadiusSlider.Name = "RadiusSlider"
-RadiusSlider.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+RadiusSlider.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 RadiusSlider.BorderSizePixel = 0
 RadiusSlider.Position = UDim2.new(0, 0, 0, 50)
 RadiusSlider.Size = UDim2.new(0.68, 0, 0, 18)
@@ -711,7 +774,7 @@ RadFillCorner.Parent = RadiusFill
 
 local RadiusInput = Instance.new("TextBox")
 RadiusInput.Name = "RadiusInput"
-RadiusInput.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+RadiusInput.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 RadiusInput.BorderSizePixel = 0
 RadiusInput.Position = UDim2.new(0.72, 0, 0, 50)
 RadiusInput.Size = UDim2.new(0.28, 0, 0, 18)
@@ -741,7 +804,7 @@ SpeedLabel.Parent = PartOrbitTab
 
 local SpeedSlider = Instance.new("Frame")
 SpeedSlider.Name = "SpeedSlider"
-SpeedSlider.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+SpeedSlider.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 SpeedSlider.BorderSizePixel = 0
 SpeedSlider.Position = UDim2.new(0, 0, 0, 90)
 SpeedSlider.Size = UDim2.new(0.68, 0, 0, 18)
@@ -764,7 +827,7 @@ SpdFillCorner.Parent = SpeedFill
 
 local SpeedInput = Instance.new("TextBox")
 SpeedInput.Name = "SpeedInput"
-SpeedInput.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+SpeedInput.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 SpeedInput.BorderSizePixel = 0
 SpeedInput.Position = UDim2.new(0.72, 0, 0, 90)
 SpeedInput.Size = UDim2.new(0.28, 0, 0, 18)
@@ -790,7 +853,7 @@ BlackHoleTab.Parent = ContentFrame
 -- BH Toggle Button
 local BHToggleBtn = Instance.new("TextButton")
 BHToggleBtn.Name = "BHToggleBtn"
-BHToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+BHToggleBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 BHToggleBtn.BorderSizePixel = 0
 BHToggleBtn.Position = UDim2.new(0, 0, 0, 0)
 BHToggleBtn.Size = UDim2.new(1, 0, 0, 28)
@@ -819,7 +882,7 @@ BHRadiusLabel.Parent = BlackHoleTab
 
 local BHRadiusSlider = Instance.new("Frame")
 BHRadiusSlider.Name = "BHRadiusSlider"
-BHRadiusSlider.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+BHRadiusSlider.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 BHRadiusSlider.BorderSizePixel = 0
 BHRadiusSlider.Position = UDim2.new(0, 0, 0, 50)
 BHRadiusSlider.Size = UDim2.new(0.68, 0, 0, 18)
@@ -842,7 +905,7 @@ BHRadFillCorner.Parent = BHRadiusFill
 
 local BHRadiusInput = Instance.new("TextBox")
 BHRadiusInput.Name = "BHRadiusInput"
-BHRadiusInput.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+BHRadiusInput.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 BHRadiusInput.BorderSizePixel = 0
 BHRadiusInput.Position = UDim2.new(0.72, 0, 0, 50)
 BHRadiusInput.Size = UDim2.new(0.28, 0, 0, 18)
@@ -872,7 +935,7 @@ RotSpeedLabel.Parent = BlackHoleTab
 
 local RotSpeedSlider = Instance.new("Frame")
 RotSpeedSlider.Name = "RotSpeedSlider"
-RotSpeedSlider.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+RotSpeedSlider.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 RotSpeedSlider.BorderSizePixel = 0
 RotSpeedSlider.Position = UDim2.new(0, 0, 0, 90)
 RotSpeedSlider.Size = UDim2.new(0.68, 0, 0, 18)
@@ -895,7 +958,7 @@ RotFillCorner.Parent = RotSpeedFill
 
 local RotSpeedInput = Instance.new("TextBox")
 RotSpeedInput.Name = "RotSpeedInput"
-RotSpeedInput.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+RotSpeedInput.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 RotSpeedInput.BorderSizePixel = 0
 RotSpeedInput.Position = UDim2.new(0.72, 0, 0, 90)
 RotSpeedInput.Size = UDim2.new(0.28, 0, 0, 18)
@@ -1002,8 +1065,8 @@ end)
 Tab1Btn.MouseButton1Click:Connect(function()
     Tab1Btn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
     Tab1Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Tab2Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-    Tab2Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Tab2Btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+    Tab2Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     PartOrbitTab.Visible = true
     BlackHoleTab.Visible = false
 end)
@@ -1011,8 +1074,8 @@ end)
 Tab2Btn.MouseButton1Click:Connect(function()
     Tab2Btn.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
     Tab2Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Tab1Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-    Tab1Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Tab1Btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+    Tab1Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     BlackHoleTab.Visible = true
     PartOrbitTab.Visible = false
 end)
@@ -1021,7 +1084,7 @@ end)
 ToggleBtn.MouseButton1Click:Connect(function()
     orbite()
     ToggleBtn.Text = isActive and "SIEXTHER : AKTIF" or "SIEXTHER : OFF"
-    ToggleBtn.BackgroundColor3 = isActive and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(40, 40, 45)
+    ToggleBtn.BackgroundColor3 = isActive and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(52, 74, 108)
 end)
 
 -- Radius Slider
@@ -1104,7 +1167,7 @@ end)
 BHToggleBtn.MouseButton1Click:Connect(function()
     togglebh()
     BHToggleBtn.Text = blackHoleActive and "MORBVEIL : AKTIF" or "MORBVEIL : OFF"
-    BHToggleBtn.BackgroundColor3 = blackHoleActive and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(40, 40, 45)
+    BHToggleBtn.BackgroundColor3 = blackHoleActive and Color3.fromRGB(70, 130, 255) or Color3.fromRGB(52, 74, 108)
 end)
 
 -- BH Radius Slider

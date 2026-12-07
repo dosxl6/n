@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local Gui = Instance.new("ScreenGui")
 local Main = Instance.new("Frame")
 local UICorner = Instance.new("UICorner")
@@ -52,7 +115,7 @@ Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
 Main.Name = "Main"
 Main.Parent = Gui
-Main.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+Main.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 Main.BackgroundTransparency = 0.05
 Main.BorderSizePixel = 0
 Main.Position = UDim2.new(0.5, -130, 0.5, -180)
@@ -72,7 +135,7 @@ MainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
 TopBar.Name = "TopBar"
 TopBar.Parent = Main
-TopBar.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+TopBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TopBar.BackgroundTransparency = 0
 TopBar.BorderSizePixel = 0
 TopBar.Size = UDim2.new(1, 0, 0, 35)
@@ -101,7 +164,7 @@ LabelPadding.PaddingLeft = UDim.new(0, 15)
 
 MinimizeButton.Name = "MinimizeButton"
 MinimizeButton.Parent = TopBar
-MinimizeButton.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+MinimizeButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MinimizeButton.BorderSizePixel = 0
 MinimizeButton.Position = UDim2.new(1, -63, 0, 5)
 MinimizeButton.Size = UDim2.new(0, 28, 0, 23)
@@ -116,7 +179,7 @@ UICorner_4.Parent = MinimizeButton
 
 CloseButton.Name = "CloseButton"
 CloseButton.Parent = TopBar
-CloseButton.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+CloseButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 CloseButton.BorderSizePixel = 0
 CloseButton.Position = UDim2.new(1, -30, 0, 5)
 CloseButton.Size = UDim2.new(0, 28, 0, 23)
@@ -131,7 +194,7 @@ UICorner_3.Parent = CloseButton
 
 ContentFrame.Name = "ContentFrame"
 ContentFrame.Parent = Main
-ContentFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 25)
+ContentFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 ContentFrame.BackgroundTransparency = 0
 ContentFrame.BorderSizePixel = 0
 ContentFrame.Position = UDim2.new(0.05, 0, 0, 45)
@@ -143,16 +206,16 @@ UICorner_5.Parent = ContentFrame
 
 SearchBox.Name = "SearchBox"
 SearchBox.Parent = ContentFrame
-SearchBox.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+SearchBox.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 SearchBox.BackgroundTransparency = 0
 SearchBox.BorderSizePixel = 0
 SearchBox.Position = UDim2.new(0.05, 0, 0, 8)
 SearchBox.Size = UDim2.new(0.9, 0, 0, 30)
 SearchBox.Font = Enum.Font.Gotham
 SearchBox.PlaceholderText = "Search players..."
-SearchBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 120)
+SearchBox.PlaceholderColor3 = Color3.fromRGB(110, 135, 175)
 SearchBox.Text = ""
-SearchBox.TextColor3 = Color3.fromRGB(200, 200, 220)
+SearchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 SearchBox.TextSize = 13
 SearchBox.TextXAlignment = Enum.TextXAlignment.Left
 SearchBox.ZIndex = 3
@@ -167,7 +230,7 @@ SearchPadding.PaddingRight = UDim.new(0, 12)
 
 PlayerList.Name = "PlayerList"
 PlayerList.Parent = ContentFrame
-PlayerList.BackgroundColor3 = Color3.fromRGB(22, 22, 32)
+PlayerList.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 PlayerList.BackgroundTransparency = 0
 PlayerList.BorderSizePixel = 0
 PlayerList.Position = UDim2.new(0.05, 0, 0, 46)
@@ -195,7 +258,7 @@ ButtonContainer.ZIndex = 2
 
 TargetInfo.Name = "TargetInfo"
 TargetInfo.Parent = ContentFrame
-TargetInfo.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+TargetInfo.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TargetInfo.BackgroundTransparency = 0
 TargetInfo.BorderSizePixel = 0
 TargetInfo.Position = UDim2.new(0.05, 0, 0, 192)
@@ -246,7 +309,7 @@ MinimizedButton.Parent = Gui
 MinimizedButton.BorderSizePixel = 0
 MinimizedButton.Size = UDim2.new(0, 41, 0, 41)
 MinimizedButton.Position = UDim2.new(0, 15, 0, 60)
-MinimizedButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MinimizedButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MinimizedButton.Font = Enum.Font.GothamBold
 MinimizedButton.Text = "☠️"
 MinimizedButton.TextColor3 = Color3.fromRGB(70, 130, 255)
@@ -548,7 +611,7 @@ local function toggleBlackHole()
 		Button.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 		ButtonGradient.Color = ColorSequence.new{
 			ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 130, 255)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 100, 200))
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 130, 255))
 		}
 		if DescendantAddedConnection then
 			DescendantAddedConnection:Disconnect()
@@ -613,13 +676,13 @@ local function createPlayerButton(player)
 	local playerButton = Instance.new("TextButton")
 	playerButton.Name = player.Name
 	playerButton.Parent = PlayerList
-	playerButton.BackgroundColor3 = Color3.fromRGB(30, 30, 42)
+	playerButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 	playerButton.BackgroundTransparency = 0
 	playerButton.BorderSizePixel = 0
 	playerButton.Size = UDim2.new(1, -10, 0, 32)
 	playerButton.Font = Enum.Font.Gotham
 	playerButton.Text = player.DisplayName .. " (@" .. player.Name .. ")"
-	playerButton.TextColor3 = Color3.fromRGB(180, 180, 200)
+	playerButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 	playerButton.TextSize = 13
 	playerButton.TextXAlignment = Enum.TextXAlignment.Left
 	playerButton.TextTruncate = Enum.TextTruncate.AtEnd
@@ -636,7 +699,7 @@ local function createPlayerButton(player)
 	playerButton.MouseEnter:Connect(function()
 		if selectedPlayer ~= player then
 			TweenService:Create(playerButton, TweenInfo.new(0.2), {
-				BackgroundColor3 = Color3.fromRGB(45, 45, 60),
+				BackgroundColor3 = Color3.fromRGB(64, 88, 128),
 				BackgroundTransparency = 0
 			}):Play()
 		end
@@ -645,7 +708,7 @@ local function createPlayerButton(player)
 	playerButton.MouseLeave:Connect(function()
 		if selectedPlayer ~= player then
 			TweenService:Create(playerButton, TweenInfo.new(0.2), {
-				BackgroundColor3 = Color3.fromRGB(30, 30, 42),
+				BackgroundColor3 = Color3.fromRGB(52, 74, 108),
 				BackgroundTransparency = 0
 			}):Play()
 		end
@@ -656,9 +719,9 @@ local function createPlayerButton(player)
 		for _, btn in pairs(PlayerList:GetChildren()) do
 			if btn:IsA("TextButton") then
 				TweenService:Create(btn, TweenInfo.new(0.2), {
-					BackgroundColor3 = Color3.fromRGB(30, 30, 42),
+					BackgroundColor3 = Color3.fromRGB(52, 74, 108),
 					BackgroundTransparency = 0,
-					TextColor3 = Color3.fromRGB(180, 180, 200)
+					TextColor3 = Color3.fromRGB(255, 255, 255)
 				}):Play()
 			end
 		end

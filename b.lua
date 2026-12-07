@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 --### SIEXTHER ### HANN NEW
 local main = Instance.new("ScreenGui")
 local Frame = Instance.new("Frame")
@@ -26,7 +89,7 @@ main.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 main.ResetOnSpawn = false
 
 Frame.Parent = main
-Frame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+Frame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 Frame.BackgroundTransparency = 0.1
 Frame.BorderSizePixel = 0
 Frame.Position = UDim2.new(0.100320168, 0, 0.379746825, 0)
@@ -42,7 +105,7 @@ FrameStroke.Transparency = 0
 FrameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
 TextLabel.Parent = Frame
-TextLabel.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+TextLabel.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TextLabel.BackgroundTransparency = 1
 TextLabel.BorderSizePixel = 0
 TextLabel.Position = UDim2.new(0.05, 0, 0.08, 0)
@@ -55,7 +118,7 @@ TextLabel.TextXAlignment = Enum.TextXAlignment.Left
 
 speedDisplay.Name = "speedDisplay"
 speedDisplay.Parent = Frame
-speedDisplay.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+speedDisplay.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 speedDisplay.BackgroundTransparency = 0
 speedDisplay.BorderSizePixel = 0
 speedDisplay.Position = UDim2.new(0.05, 0, 0.45, 0)
@@ -70,7 +133,7 @@ speedDisplayCorner.Parent = speedDisplay
 
 minus.Name = "minus"
 minus.Parent = Frame
-minus.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+minus.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 minus.BackgroundTransparency = 0
 minus.BorderSizePixel = 0
 minus.Position = UDim2.new(0.35, 0, 0.45, 0)
@@ -85,7 +148,7 @@ minusCorner.Parent = minus
 
 plus.Name = "plus"
 plus.Parent = Frame
-plus.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+plus.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 plus.BackgroundTransparency = 0
 plus.BorderSizePixel = 0
 plus.Position = UDim2.new(0.565, 0, 0.45, 0)
@@ -115,7 +178,7 @@ onofCorner.Parent = onof
 
 closebutton.Name = "Close"
 closebutton.Parent = Frame
-closebutton.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+closebutton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 closebutton.BackgroundTransparency = 0
 closebutton.BorderSizePixel = 0
 closebutton.Font = Enum.Font.GothamBold
@@ -130,7 +193,7 @@ closebuttonCorner.Parent = closebutton
 
 mini.Name = "minimize"
 mini.Parent = Frame
-mini.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+mini.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 mini.BackgroundTransparency = 0
 mini.BorderSizePixel = 0
 mini.Font = Enum.Font.GothamBold
@@ -145,7 +208,7 @@ miniCorner.Parent = mini
 
 mini2.Name = "minimize2"
 mini2.Parent = main
-mini2.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+mini2.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 mini2.BorderSizePixel = 0
 mini2.Font = Enum.Font.GothamBold
 mini2.Size = UDim2.new(0, 41, 0, 41)

@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 
 local ScreenGui = Instance.new("ScreenGui")
@@ -10,7 +73,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 280, 0, 280)
 MainFrame.Position = UDim2.new(0.5, -140, 0.5, -140)
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MainFrame.BorderSizePixel = 0
 MainFrame.Parent = ScreenGui
 
@@ -27,7 +90,7 @@ mainCorner.Parent = MainFrame
 local TitleBar = Instance.new("Frame")
 TitleBar.Name = "TitleBar"
 TitleBar.Size = UDim2.new(1, 0, 0, 28)
-TitleBar.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+TitleBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TitleBar.BorderSizePixel = 0
 TitleBar.Parent = MainFrame
 
@@ -69,7 +132,7 @@ local MinimizeButton = Instance.new("TextButton")
 MinimizeButton.Name = "Minimize"
 MinimizeButton.Size = UDim2.new(0, 24, 0, 20)
 MinimizeButton.Position = UDim2.new(1, -52, 0, 4)
-MinimizeButton.BackgroundColor3 = Color3.fromRGB(50, 130, 180)
+MinimizeButton.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
 MinimizeButton.Text = "–"
 MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 MinimizeButton.Font = Enum.Font.GothamBold
@@ -86,7 +149,7 @@ local LogsFrame = Instance.new("ScrollingFrame")
 LogsFrame.Name = "Logs"
 LogsFrame.Size = UDim2.new(1, -16, 1, -68)
 LogsFrame.Position = UDim2.new(0, 8, 0, 34)
-LogsFrame.BackgroundColor3 = Color3.fromRGB(15, 18, 22)
+LogsFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 LogsFrame.BorderSizePixel = 0
 LogsFrame.ScrollBarThickness = 4
 LogsFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 130, 255)
@@ -102,9 +165,9 @@ local ScanButton = Instance.new("TextButton")
 ScanButton.Name = "Scan"
 ScanButton.Size = UDim2.new(1, -16, 0, 28)
 ScanButton.Position = UDim2.new(0, 8, 1, -33)
-ScanButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+ScanButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 ScanButton.Text = "SCAN"
-ScanButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+ScanButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 ScanButton.Font = Enum.Font.GothamBold
 ScanButton.TextSize = 12
 ScanButton.BorderSizePixel = 0
@@ -133,7 +196,7 @@ LoadBar.Parent = MainFrame
 local AudioTemplate = Instance.new("Frame")
 AudioTemplate.Name = "Audio"
 AudioTemplate.Size = UDim2.new(1, -10, 0, 26)
-AudioTemplate.BackgroundColor3 = Color3.fromRGB(25, 30, 38)
+AudioTemplate.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 AudioTemplate.BorderSizePixel = 0
 AudioTemplate.Visible = false
 AudioTemplate.Parent = LogsFrame
@@ -149,7 +212,7 @@ AudioIcon.Position = UDim2.new(0, 3, 0.5, -11)
 AudioIcon.BackgroundTransparency = 1
 AudioIcon.Text = "🎵"
 AudioIcon.TextSize = 16
-AudioIcon.TextColor3 = Color3.fromRGB(135, 206, 250)
+AudioIcon.TextColor3 = Color3.fromRGB(100, 200, 255)
 AudioIcon.Parent = AudioTemplate
 
 local AudioLabel = Instance.new("TextLabel")
@@ -158,7 +221,7 @@ AudioLabel.Size = UDim2.new(1, -60, 1, 0)
 AudioLabel.Position = UDim2.new(0, 28, 0, 0)
 AudioLabel.BackgroundTransparency = 1
 AudioLabel.Text = "Audio Name"
-AudioLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+AudioLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 AudioLabel.Font = Enum.Font.Gotham
 AudioLabel.TextSize = 10
 AudioLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -177,7 +240,7 @@ local InfoPanel = Instance.new("Frame")
 InfoPanel.Name = "Info"
 InfoPanel.Size = UDim2.new(0, 280, 0, 240)
 InfoPanel.Position = UDim2.new(0.5, -140, 0.5, -120)
-InfoPanel.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+InfoPanel.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 InfoPanel.BorderSizePixel = 0
 InfoPanel.Visible = false
 InfoPanel.Parent = ScreenGui
@@ -222,9 +285,9 @@ local InfoText = Instance.new("TextLabel")
 InfoText.Name = "TextLabel"
 InfoText.Size = UDim2.new(1, -16, 0, 40)
 InfoText.Position = UDim2.new(0, 8, 0, 34)
-InfoText.BackgroundColor3 = Color3.fromRGB(15, 18, 22)
+InfoText.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 InfoText.Text = ""
-InfoText.TextColor3 = Color3.fromRGB(200, 200, 200)
+InfoText.TextColor3 = Color3.fromRGB(255, 255, 255)
 InfoText.Font = Enum.Font.GothamBold
 InfoText.TextSize = 11
 InfoText.TextWrapped = true
@@ -245,7 +308,7 @@ local VisualizerFrame = Instance.new("Frame")
 VisualizerFrame.Name = "Visualizer"
 VisualizerFrame.Size = UDim2.new(1, -16, 0, 100)
 VisualizerFrame.Position = UDim2.new(0, 8, 0, 82)
-VisualizerFrame.BackgroundColor3 = Color3.fromRGB(15, 18, 22)
+VisualizerFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 VisualizerFrame.BorderSizePixel = 0
 VisualizerFrame.Parent = InfoPanel
 
@@ -280,9 +343,9 @@ local CopyButton = Instance.new("TextButton")
 CopyButton.Name = "Copy"
 CopyButton.Size = UDim2.new(0.31, 0, 1, 0)
 CopyButton.Position = UDim2.new(0, 0, 0, 0)
-CopyButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+CopyButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 CopyButton.Text = "COPY ID"
-CopyButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+CopyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 CopyButton.Font = Enum.Font.GothamBold
 CopyButton.TextSize = 10
 CopyButton.BorderSizePixel = 0
@@ -299,9 +362,9 @@ local ListenButton = Instance.new("TextButton")
 ListenButton.Name = "Listen"
 ListenButton.Size = UDim2.new(0.31, 0, 1, 0)
 ListenButton.Position = UDim2.new(0.345, 0, 0, 0)
-ListenButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+ListenButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 ListenButton.Text = "PLAY"
-ListenButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+ListenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 ListenButton.Font = Enum.Font.GothamBold
 ListenButton.TextSize = 10
 ListenButton.BorderSizePixel = 0
@@ -318,9 +381,9 @@ local DownloadButton = Instance.new("TextButton")
 DownloadButton.Name = "Download"
 DownloadButton.Size = UDim2.new(0.31, 0, 1, 0)
 DownloadButton.Position = UDim2.new(0.69, 0, 0, 0)
-DownloadButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+DownloadButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 DownloadButton.Text = "UNDUH"
-DownloadButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+DownloadButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 DownloadButton.Font = Enum.Font.GothamBold
 DownloadButton.TextSize = 10
 DownloadButton.BorderSizePixel = 0
@@ -338,7 +401,7 @@ local FloatingButton = Instance.new("TextButton")
 FloatingButton.Name = "FloatingButton"
 FloatingButton.Size = UDim2.new(0, 41, 0, 41)
 FloatingButton.Position = UDim2.new(1, -55, 0.5, -21)
-FloatingButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FloatingButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 FloatingButton.Text = "🎵"
 FloatingButton.TextSize = 20
 FloatingButton.Font = Enum.Font.GothamBold
@@ -574,7 +637,7 @@ local function dosweep()
 	if sc then
 		swept = true
 		ScanButton.Text = "SCAN"
-		ScanButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+		ScanButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 		sc = false
 		CustomNotify("SIEXTHER AUDIO SCANNER", "Scan selesai! " .. cnt .. " audio ditemukan")
 	end
@@ -624,7 +687,7 @@ ScanButton.MouseButton1Click:Connect(function()
 	sc = not sc
 	if sc then
 		ScanButton.Text = "STOP"
-		ScanButton.BackgroundColor3 = Color3.fromRGB(60, 25, 25)
+		ScanButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 		LoadBar.Visible = true
 		LoadBar.Size = UDim2.new(0, 0, 0, 2)
 		LoadBar:TweenSize(UDim2.new(1, 0, 0, 2), "Out", "Quad", 0.5, true)
@@ -634,7 +697,7 @@ ScanButton.MouseButton1Click:Connect(function()
 		end
 	else
 		ScanButton.Text = "SCAN"
-		ScanButton.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+		ScanButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 		LoadBar.Visible = false
 		LoadBar.Size = UDim2.new(0, 0, 0, 2)
 	end

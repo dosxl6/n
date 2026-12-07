@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -148,7 +211,7 @@ ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 local MainFrame = Instance.new("Frame")
 MainFrame.Size = UDim2.new(0, 180, 0, 130)
 MainFrame.Position = UDim2.new(0.5, -90, 0.5, -65)
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+MainFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MainFrame.BackgroundTransparency = 0
 MainFrame.BorderSizePixel = 0
 MainFrame.Parent = ScreenGui
@@ -181,7 +244,7 @@ local CloseButton = Instance.new("TextButton")
 CloseButton.Size = UDim2.new(0, 22, 0, 22)
 CloseButton.Position = UDim2.new(1, -27, 0, 5)
 CloseButton.Text = "X"
-CloseButton.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+CloseButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 CloseButton.BackgroundTransparency = 0
 CloseButton.TextColor3 = Color3.fromRGB(255, 80, 80)
 CloseButton.Font = Enum.Font.GothamBold
@@ -198,7 +261,7 @@ local MinimizeButton = Instance.new("TextButton")
 MinimizeButton.Size = UDim2.new(0, 22, 0, 22)
 MinimizeButton.Position = UDim2.new(1, -54, 0, 5)
 MinimizeButton.Text = "–"
-MinimizeButton.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+MinimizeButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MinimizeButton.BackgroundTransparency = 0
 MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 MinimizeButton.Font = Enum.Font.GothamBold
@@ -215,7 +278,7 @@ local FloatingButton = Instance.new("TextButton")
 FloatingButton.Size = UDim2.new(0, 38, 0, 38)
 FloatingButton.Position = UDim2.new(1, -55, 0, 15)
 FloatingButton.Text = "💫"
-FloatingButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FloatingButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 FloatingButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 FloatingButton.Font = Enum.Font.GothamBold
 FloatingButton.TextSize = 18
@@ -250,7 +313,7 @@ local DecreaseRadius = Instance.new("TextButton")
 DecreaseRadius.Size = UDim2.new(0.22, 0, 0, 30)
 DecreaseRadius.Position = UDim2.new(0.075, 0, 0.65, 0)
 DecreaseRadius.Text = "<"
-DecreaseRadius.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+DecreaseRadius.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 DecreaseRadius.BackgroundTransparency = 0
 DecreaseRadius.TextColor3 = Color3.fromRGB(70, 130, 255)
 DecreaseRadius.Font = Enum.Font.GothamBold
@@ -266,7 +329,7 @@ local IncreaseRadius = Instance.new("TextButton")
 IncreaseRadius.Size = UDim2.new(0.22, 0, 0, 30)
 IncreaseRadius.Position = UDim2.new(0.705, 0, 0.65, 0)
 IncreaseRadius.Text = ">"
-IncreaseRadius.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+IncreaseRadius.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 IncreaseRadius.BackgroundTransparency = 0
 IncreaseRadius.TextColor3 = Color3.fromRGB(70, 130, 255)
 IncreaseRadius.Font = Enum.Font.GothamBold
@@ -282,7 +345,7 @@ local RadiusDisplay = Instance.new("TextLabel")
 RadiusDisplay.Size = UDim2.new(0.42, 0, 0, 30)
 RadiusDisplay.Position = UDim2.new(0.29, 0, 0.65, 0)
 RadiusDisplay.Text = "Radius: 8"
-RadiusDisplay.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+RadiusDisplay.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 RadiusDisplay.BackgroundTransparency = 0
 RadiusDisplay.TextColor3 = Color3.fromRGB(255, 255, 255)
 RadiusDisplay.Font = Enum.Font.GothamBold

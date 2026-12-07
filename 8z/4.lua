@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- Modern Teleport GUI by Siexther (Enhanced with Clone Mode + Reorder)
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
@@ -17,9 +80,9 @@ local cloneHRP = nil
 local CONFIG = {
     SaveFile = "./SiextherTeleport4.json",
     StrokeColor = Color3.fromRGB(70, 130, 255),
-    BackgroundColor = Color3.fromRGB(15, 20, 35),
-    SecondaryColor = Color3.fromRGB(25, 30, 45),
-    TextColor = Color3.fromRGB(240, 245, 255),
+    BackgroundColor = Color3.fromRGB(43, 62, 91),
+    SecondaryColor = Color3.fromRGB(52, 74, 108),
+    TextColor = Color3.fromRGB(255, 255, 255),
     AccentColor = Color3.fromRGB(70, 130, 255)
 }
 
@@ -436,7 +499,7 @@ NameInput.BackgroundTransparency = 1
 NameInput.Text = ""
 NameInput.PlaceholderText = "Masukan text..."
 NameInput.TextColor3 = CONFIG.TextColor
-NameInput.PlaceholderColor3 = Color3.fromRGB(150, 160, 180)
+NameInput.PlaceholderColor3 = Color3.fromRGB(110, 135, 175)
 NameInput.TextSize = 14
 NameInput.Font = Enum.Font.Gotham
 NameInput.TextXAlignment = Enum.TextXAlignment.Left
@@ -464,7 +527,7 @@ local FloatingBtn = Instance.new("TextButton")
 FloatingBtn.Name = "FloatingBtn"
 FloatingBtn.Size = UDim2.new(0, 41, 0, 41)
 FloatingBtn.Position = UDim2.new(1, -70, 0, 20)
-FloatingBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FloatingBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 FloatingBtn.Text = "🕳️"
 FloatingBtn.TextSize = 20
 FloatingBtn.Font = Enum.Font.GothamBold
@@ -568,7 +631,7 @@ local function stopAutoPlay()
     end
     autoPlayEnabled = false
     AutoPlayBtn.Text = "START AUTO LOOP"
-    AutoPlayBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+    AutoPlayBtn.BackgroundColor3 = Color3.fromRGB(84, 110, 152)
 end
 
 local function startAutoPlay()

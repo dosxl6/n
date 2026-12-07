@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 
 local Players        = game:GetService("Players")
@@ -186,7 +249,7 @@ end
 
 local function mkstroke(inst, col, thick)
 	local s = Instance.new("UIStroke")
-	s.Color            = col or Color3.fromRGB(70,130,255)
+	s.Color            = col or Color3.fromRGB(70, 130, 255)
 	s.Thickness        = thick or 1.5
 	s.ApplyStrokeMode  = Enum.ApplyStrokeMode.Border
 	s.Parent           = inst
@@ -357,7 +420,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name              = "MainFrame"
 MainFrame.Size              = UDim2.new(0, PANEL_W, 0, PANEL_H)
 MainFrame.Position          = UDim2.new(0.5, -PANEL_W/2, 0.5, -PANEL_H/2)
-MainFrame.BackgroundColor3  = Color3.fromRGB(22, 22, 32)
+MainFrame.BackgroundColor3  = Color3.fromRGB(43, 62, 91)
 MainFrame.BorderSizePixel   = 0
 MainFrame.ClipsDescendants  = true
 MainFrame.Parent            = ScreenGui
@@ -367,7 +430,7 @@ mkstroke(MainFrame, Color3.fromRGB(70,130,255), 1.5)
 -- Top bar
 local TopBar = Instance.new("Frame")
 TopBar.Size             = UDim2.new(1, 0, 0, 34)
-TopBar.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
+TopBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TopBar.BorderSizePixel  = 0
 TopBar.Parent           = MainFrame
 corner(TopBar, 10)
@@ -375,7 +438,7 @@ corner(TopBar, 10)
 local TBPatch = Instance.new("Frame")
 TBPatch.Size            = UDim2.new(1, 0, 0, 10)
 TBPatch.Position        = UDim2.new(0, 0, 1, -10)
-TBPatch.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
+TBPatch.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TBPatch.BorderSizePixel = 0
 TBPatch.ZIndex          = 0
 TBPatch.Parent          = TopBar
@@ -386,7 +449,7 @@ Title.Position  = UDim2.new(0, 12, 0, 0)
 Title.Size      = UDim2.new(1, -80, 1, 0)
 Title.Font      = Enum.Font.GothamBold
 Title.Text      = "SIEXTHER CROSSHAIR"
-Title.TextColor3 = Color3.fromRGB(225, 225, 240)
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.TextSize  = 13
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent    = TopBar
@@ -462,8 +525,8 @@ local function refreshStyleBtns()
 			btn.BackgroundColor3 = Color3.fromRGB(70,130,255)
 			btn.TextColor3       = Color3.fromRGB(255,255,255)
 		else
-			btn.BackgroundColor3 = Color3.fromRGB(33,33,46)
-			btn.TextColor3       = Color3.fromRGB(180,180,200)
+			btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+			btn.TextColor3       = Color3.fromRGB(255, 255, 255)
 		end
 	end
 end
@@ -471,11 +534,11 @@ end
 for _, sty in ipairs(STYLES) do
 	local b = Instance.new("TextButton")
 	b.Size             = UDim2.new(0,70,0,24)
-	b.BackgroundColor3 = Color3.fromRGB(33,33,46)
+	b.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 	b.Text             = sty
 	b.Font             = Enum.Font.Gotham
 	b.TextSize         = 10
-	b.TextColor3       = Color3.fromRGB(180,180,200)
+	b.TextColor3       = Color3.fromRGB(255, 255, 255)
 	b.AutoButtonColor  = true
 	b.Parent           = StyleGrid
 	corner(b, 5)
@@ -505,7 +568,7 @@ local function createSlider(labelText, minV, maxV, defaultV, onChange)
 	lbl.Size      = UDim2.new(1, 0, 0, 14)
 	lbl.Font      = Enum.Font.Gotham
 	lbl.Text      = labelText
-	lbl.TextColor3 = Color3.fromRGB(185,185,205)
+	lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
 	lbl.TextSize  = 11
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
 	lbl.Parent    = holder
@@ -516,7 +579,7 @@ local function createSlider(labelText, minV, maxV, defaultV, onChange)
 	local track = Instance.new("Frame")
 	track.Position        = UDim2.new(0, 0, 0, 18)
 	track.Size            = UDim2.new(1, -(TBOX_W+GAP), 0, 6)
-	track.BackgroundColor3 = Color3.fromRGB(38,38,52)
+	track.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 	track.BorderSizePixel = 0
 	track.Parent          = holder
 	corner(track, 99)
@@ -543,11 +606,11 @@ local function createSlider(labelText, minV, maxV, defaultV, onChange)
 	local tbox = Instance.new("TextBox")
 	tbox.Position         = UDim2.new(1, -(TBOX_W), 0, 14)
 	tbox.Size             = UDim2.new(0, TBOX_W, 0, 18)
-	tbox.BackgroundColor3 = Color3.fromRGB(33,33,46)
+	tbox.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 	tbox.Text             = tostring(defaultV)
 	tbox.Font             = Enum.Font.GothamBold
 	tbox.TextSize         = 10
-	tbox.TextColor3       = Color3.fromRGB(200,200,220)
+	tbox.TextColor3       = Color3.fromRGB(255, 255, 255)
 	tbox.ClearTextOnFocus = false
 	tbox.BorderSizePixel  = 0
 	tbox.ZIndex           = 3
@@ -651,22 +714,22 @@ local posRowY = bodyY
 local DragPosBtn = Instance.new("TextButton")
 DragPosBtn.Position        = UDim2.new(0, 12, 0, posRowY)
 DragPosBtn.Size            = UDim2.new(0.56, -8, 0, 26)
-DragPosBtn.BackgroundColor3 = Color3.fromRGB(33,33,46)
+DragPosBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 DragPosBtn.Text            = "DRAG : OFF"
 DragPosBtn.Font            = Enum.Font.GothamBold
 DragPosBtn.TextSize        = 10
-DragPosBtn.TextColor3      = Color3.fromRGB(180,180,200)
+DragPosBtn.TextColor3      = Color3.fromRGB(255, 255, 255)
 DragPosBtn.Parent          = Body
 corner(DragPosBtn, 6)
 
 local CenterBtn = Instance.new("TextButton")
 CenterBtn.Position        = UDim2.new(0.56, 4, 0, posRowY)
 CenterBtn.Size            = UDim2.new(0.44, -16, 0, 26)
-CenterBtn.BackgroundColor3 = Color3.fromRGB(33,33,46)
+CenterBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 CenterBtn.Text            = "RESET"
 CenterBtn.Font            = Enum.Font.GothamBold
 CenterBtn.TextSize        = 10
-CenterBtn.TextColor3      = Color3.fromRGB(180,180,200)
+CenterBtn.TextColor3      = Color3.fromRGB(255, 255, 255)
 CenterBtn.Parent          = Body
 corner(CenterBtn, 6)
 
@@ -681,8 +744,8 @@ DragPosBtn.MouseButton1Click:Connect(function()
 		DragPosBtn.TextColor3      = Color3.fromRGB(255,255,255)
 	else
 		DragPosBtn.Text            = "DRAG : OFF"
-		DragPosBtn.BackgroundColor3 = Color3.fromRGB(33,33,46)
-		DragPosBtn.TextColor3      = Color3.fromRGB(180,180,200)
+		DragPosBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
+		DragPosBtn.TextColor3      = Color3.fromRGB(255, 255, 255)
 	end
 end)
 
@@ -728,7 +791,7 @@ local function refreshColorBtns()
 			btn.TextColor3       = Color3.fromRGB(255,255,255)
 		else
 			btn.BackgroundColor3 = cfg.inactive
-			btn.TextColor3       = Color3.fromRGB(180,180,200)
+			btn.TextColor3       = Color3.fromRGB(255, 255, 255)
 		end
 	end
 end
@@ -736,11 +799,11 @@ end
 for _, cfg in ipairs(MODE_CFG) do
 	local btn = Instance.new("TextButton")
 	btn.Size             = UDim2.new(0, 72, 0, 28)
-	btn.BackgroundColor3 = Color3.fromRGB(33,33,46)
+	btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 	btn.Text             = cfg.label
 	btn.Font             = Enum.Font.GothamBold
 	btn.TextSize         = 11
-	btn.TextColor3       = Color3.fromRGB(180,180,200)
+	btn.TextColor3       = Color3.fromRGB(255, 255, 255)
 	btn.AutoButtonColor  = false
 	btn.Parent           = colorModeRow
 	corner(btn, 7)
@@ -763,7 +826,7 @@ local FloatIcon = Instance.new("TextButton")
 FloatIcon.Name             = "FloatIcon"
 FloatIcon.Size             = UDim2.new(0, 41, 0, 41)
 FloatIcon.Position         = UDim2.new(1, -65, 0, 15)
-FloatIcon.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FloatIcon.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 FloatIcon.Text             = "⭐"
 FloatIcon.Font             = Enum.Font.GothamBold
 FloatIcon.TextSize         = 20

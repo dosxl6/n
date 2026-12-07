@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 
 local SX = {
@@ -88,24 +151,24 @@ local function _qc() end
 
 -- Neutral interior. The exact requested blue is used on the outer border only.
 local _kA = {
-    Background = Color3.fromRGB(20, 20, 30),
-    Glass = Color3.fromRGB(27, 28, 39),
-    GlassLight = Color3.fromRGB(32, 33, 45),
-    GlassSurface = Color3.fromRGB(26, 27, 38),
-    Element = Color3.fromRGB(27, 28, 39),
-    ElementHover = Color3.fromRGB(43, 45, 58),
-    ElementActive = Color3.fromRGB(49, 51, 65),
+    Background = Color3.fromRGB(43, 62, 91),
+    Glass = Color3.fromRGB(43, 62, 91),
+    GlassLight = Color3.fromRGB(52, 74, 108),
+    GlassSurface = Color3.fromRGB(43, 62, 91),
+    Element = Color3.fromRGB(43, 62, 91),
+    ElementHover = Color3.fromRGB(64, 88, 128),
+    ElementActive = Color3.fromRGB(64, 88, 128),
     Border = Color3.fromRGB(59, 61, 75),
     Stroke = Color3.fromRGB(92, 94, 108),
     Accent = Color3.fromRGB(220, 223, 233),
-    Text = Color3.fromRGB(241, 242, 247),
-    SubText = Color3.fromRGB(182, 185, 199),
+    Text = Color3.fromRGB(255, 255, 255),
+    SubText = Color3.fromRGB(255, 255, 255),
     TextMuted = Color3.fromRGB(133, 137, 154),
     Success = Color3.fromRGB(86, 204, 147),
     Danger = Color3.fromRGB(241, 111, 126),
     Home = {
         Edge = Color3.fromRGB(97, 100, 117),
-        Tile = Color3.fromRGB(32, 33, 46),
+        Tile = Color3.fromRGB(52, 74, 108),
         Muted = Color3.fromRGB(136, 140, 157),
         EdgeRest = 0.8, EdgeHover = 0.35, EdgeActive = 0.2,
     },

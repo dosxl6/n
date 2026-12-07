@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
@@ -15,7 +78,7 @@ local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 280, 0, 320)
 MainFrame.Position = UDim2.new(0.5, -140, 0.5, -180)
-MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -34,7 +97,7 @@ MainStroke.Parent = MainFrame
 local Header = Instance.new("Frame")
 Header.Name = "Header"
 Header.Size = UDim2.new(1, 0, 0, 40)
-Header.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+Header.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 Header.BorderSizePixel = 0
 Header.Parent = MainFrame
 
@@ -45,7 +108,7 @@ HeaderCorner.Parent = Header
 local HeaderFix = Instance.new("Frame")
 HeaderFix.Size = UDim2.new(1, 0, 0, 12)
 HeaderFix.Position = UDim2.new(0, 0, 1, -12)
-HeaderFix.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+HeaderFix.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 HeaderFix.BorderSizePixel = 0
 HeaderFix.Parent = Header
 
@@ -67,7 +130,7 @@ local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Name = "MinimizeBtn"
 MinimizeBtn.Size = UDim2.new(0, 28, 0, 28)
 MinimizeBtn.Position = UDim2.new(1, -64, 0.5, -14)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MinimizeBtn.Text = "–"
 MinimizeBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
 MinimizeBtn.TextSize = 16
@@ -85,7 +148,7 @@ local CloseBtn = Instance.new("TextButton")
 CloseBtn.Name = "CloseBtn"
 CloseBtn.Size = UDim2.new(0, 28, 0, 28)
 CloseBtn.Position = UDim2.new(1, -32, 0.5, -14)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(255, 70, 70)
 CloseBtn.TextSize = 14
@@ -103,7 +166,7 @@ local MinimizedBtn = Instance.new("TextButton")
 MinimizedBtn.Name = "MinimizedBtn"
 MinimizedBtn.Size = UDim2.new(0, 41, 0, 41)
 MinimizedBtn.Position = UDim2.new(1, -70, 0.5, -22)
-MinimizedBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MinimizedBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MinimizedBtn.Text = "🌤️"
 MinimizedBtn.TextColor3 = Color3.fromRGB(70, 130, 255)
 MinimizedBtn.TextSize = 20
@@ -136,7 +199,7 @@ InfoLabel.Size = UDim2.new(1, 0, 0, 18)
 InfoLabel.Position = UDim2.new(0, 0, 0, 0)
 InfoLabel.BackgroundTransparency = 1
 InfoLabel.Text = "SAAT INI: Default"
-InfoLabel.TextColor3 = Color3.fromRGB(150, 150, 160)
+InfoLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 InfoLabel.TextSize = 12
 InfoLabel.Font = Enum.Font.Gotham
 InfoLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -147,7 +210,7 @@ local ScrollFrame = Instance.new("ScrollingFrame")
 ScrollFrame.Name = "ScrollFrame"
 ScrollFrame.Size = UDim2.new(1, 0, 1, -25)
 ScrollFrame.Position = UDim2.new(0, 0, 0, 22)
-ScrollFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+ScrollFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 ScrollFrame.BorderSizePixel = 0
 ScrollFrame.ScrollBarThickness = 4
 ScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 130, 255)
@@ -445,7 +508,7 @@ local function createRainEffect()
     local rain = Instance.new("ParticleEmitter")
     rain.Name = "RainEffect"
     rain.Texture = "rbxasset://textures/particles/smoke_main.dds"
-    rain.Color = ColorSequence.new(Color3.fromRGB(150, 180, 200))
+    rain.Color = ColorSequence.new(Color3.fromRGB(100, 200, 255))
     rain.Size = NumberSequence.new(0.3)
     rain.Transparency = NumberSequence.new(0.5)
     rain.Lifetime = NumberRange.new(1, 2)
@@ -584,7 +647,7 @@ end
 local function createPresetButton(preset, index)
     local PresetBtn = Instance.new("TextButton")
     PresetBtn.Name = "Preset_" .. index
-    PresetBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+    PresetBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     PresetBtn.BorderSizePixel = 0
     PresetBtn.Text = ""
     PresetBtn.AutoButtonColor = false
@@ -611,7 +674,7 @@ local function createPresetButton(preset, index)
     NameLabel.Position = UDim2.new(0, 4, 0, 30)
     NameLabel.BackgroundTransparency = 1
     NameLabel.Text = preset.shortName
-    NameLabel.TextColor3 = Color3.fromRGB(200, 200, 210)
+    NameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
     NameLabel.TextSize = 10
     NameLabel.Font = Enum.Font.GothamBold
     NameLabel.TextXAlignment = Enum.TextXAlignment.Center
@@ -621,7 +684,7 @@ local function createPresetButton(preset, index)
     PresetBtn.MouseButton1Click:Connect(function()
         -- Reset previous active button
         if activeButton and activeButton ~= PresetBtn then
-            activeButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+            activeButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         end
         
         -- Set new active button
@@ -634,13 +697,13 @@ local function createPresetButton(preset, index)
     -- Hover effect
     PresetBtn.MouseEnter:Connect(function()
         if activeButton ~= PresetBtn then
-            PresetBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 50)
+            PresetBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
         end
     end)
     
     PresetBtn.MouseLeave:Connect(function()
         if activeButton ~= PresetBtn then
-            PresetBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+            PresetBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         end
     end)
     

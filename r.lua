@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- SIEXTHER
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -13,7 +76,7 @@ ScreenGui.Parent = game:GetService("CoreGui")
 local MainFrame = Instance.new("Frame")
 MainFrame.Size = UDim2.new(0, 280, 0, 350)
 MainFrame.Position = UDim2.new(0.5, -140, 0.5, -175)
-MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -33,7 +96,7 @@ MainCorner.Parent = MainFrame
 -- Title Bar
 local TitleBar = Instance.new("Frame")
 TitleBar.Size = UDim2.new(1, 0, 0, 40)
-TitleBar.BackgroundColor3 = Color3.fromRGB(20, 25, 30)
+TitleBar.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TitleBar.BorderSizePixel = 0
 TitleBar.Parent = MainFrame
 
@@ -46,7 +109,7 @@ TitleCorner.Parent = TitleBar
 local TitleCover = Instance.new("Frame")
 TitleCover.Size = UDim2.new(1, 0, 0, 10)
 TitleCover.Position = UDim2.new(0, 0, 1, -10)
-TitleCover.BackgroundColor3 = Color3.fromRGB(20, 25, 30)
+TitleCover.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 TitleCover.BorderSizePixel = 0
 TitleCover.Parent = TitleBar
 
@@ -82,7 +145,7 @@ CloseCorner.Parent = CloseButton
 local MinimizeButton = Instance.new("TextButton")
 MinimizeButton.Position = UDim2.new(1, -65, 0.5, -12)
 MinimizeButton.Size = UDim2.new(0, 24, 0, 24)
-MinimizeButton.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+MinimizeButton.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
 MinimizeButton.BorderSizePixel = 0
 MinimizeButton.Text = "—"
 MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -98,7 +161,7 @@ MinCorner.Parent = MinimizeButton
 local RestoreButton = Instance.new("TextButton")
 RestoreButton.Size = UDim2.new(0, 41, 0, 41)
 RestoreButton.Position = UDim2.new(0, 15, 0.5, -22.5)
-RestoreButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+RestoreButton.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 RestoreButton.BorderSizePixel = 0
 RestoreButton.Text = "💀️"
 RestoreButton.TextColor3 = Color3.fromRGB(70, 130, 255)
@@ -120,7 +183,7 @@ StatusLabel.Position = UDim2.new(0, 15, 0, 50)
 StatusLabel.Size = UDim2.new(1, -30, 0, 25)
 StatusLabel.BackgroundTransparency = 1
 StatusLabel.Text = "Pilih target untuk difling"
-StatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+StatusLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 StatusLabel.Font = Enum.Font.Gotham
 StatusLabel.TextSize = 14
 StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -130,7 +193,7 @@ StatusLabel.Parent = MainFrame
 local SelectionFrame = Instance.new("Frame")
 SelectionFrame.Position = UDim2.new(0, 15, 0, 80)
 SelectionFrame.Size = UDim2.new(1, -30, 0, 175)
-SelectionFrame.BackgroundColor3 = Color3.fromRGB(25, 30, 35)
+SelectionFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 SelectionFrame.BorderSizePixel = 0
 SelectionFrame.Parent = MainFrame
 
@@ -191,10 +254,10 @@ StopCorner.Parent = StopButton
 local SelectAllButton = Instance.new("TextButton")
 SelectAllButton.Position = UDim2.new(0, 15, 0, 312)
 SelectAllButton.Size = UDim2.new(0.5, -20, 0, 28)
-SelectAllButton.BackgroundColor3 = Color3.fromRGB(40, 45, 55)
+SelectAllButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 SelectAllButton.BorderSizePixel = 0
 SelectAllButton.Text = "PILIH SEMUA"
-SelectAllButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+SelectAllButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 SelectAllButton.Font = Enum.Font.Gotham
 SelectAllButton.TextSize = 12
 SelectAllButton.Parent = MainFrame
@@ -206,10 +269,10 @@ SelectAllCorner.Parent = SelectAllButton
 local DeselectAllButton = Instance.new("TextButton")
 DeselectAllButton.Position = UDim2.new(0.5, 5, 0, 312)
 DeselectAllButton.Size = UDim2.new(0.5, -20, 0, 28)
-DeselectAllButton.BackgroundColor3 = Color3.fromRGB(40, 45, 55)
+DeselectAllButton.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 DeselectAllButton.BorderSizePixel = 0
 DeselectAllButton.Text = "BATALKAN SEMUA"
-DeselectAllButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+DeselectAllButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 DeselectAllButton.Font = Enum.Font.Gotham
 DeselectAllButton.TextSize = 12
 DeselectAllButton.Parent = MainFrame
@@ -242,7 +305,7 @@ local function RefreshPlayerList()
             local PlayerEntry = Instance.new("TextButton")
             PlayerEntry.Size = UDim2.new(1, -10, 0, 42)
             PlayerEntry.Position = UDim2.new(0, 5, 0, yPosition)
-            PlayerEntry.BackgroundColor3 = Color3.fromRGB(35, 40, 48)
+            PlayerEntry.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
             PlayerEntry.BorderSizePixel = 0
             PlayerEntry.Text = ""
             PlayerEntry.AutoButtonColor = false
@@ -262,7 +325,7 @@ local function RefreshPlayerList()
             local Avatar = Instance.new("ImageLabel")
             Avatar.Size = UDim2.new(0, 32, 0, 32)
             Avatar.Position = UDim2.new(0, 6, 0.5, -16)
-            Avatar.BackgroundColor3 = Color3.fromRGB(50, 55, 65)
+            Avatar.BackgroundColor3 = Color3.fromRGB(64, 88, 128)
             Avatar.BorderSizePixel = 0
             Avatar.Image = "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=48&h=48"
             Avatar.Parent = PlayerEntry
@@ -277,7 +340,7 @@ local function RefreshPlayerList()
             DisplayName.Position = UDim2.new(0, 44, 0, 6)
             DisplayName.BackgroundTransparency = 1
             DisplayName.Text = player.DisplayName
-            DisplayName.TextColor3 = Color3.fromRGB(220, 220, 220)
+            DisplayName.TextColor3 = Color3.fromRGB(255, 255, 255)
             DisplayName.TextSize = 13
             DisplayName.Font = Enum.Font.GothamBold
             DisplayName.TextXAlignment = Enum.TextXAlignment.Left
@@ -300,7 +363,7 @@ local function RefreshPlayerList()
             PlayerEntry.MouseButton1Click:Connect(function()
                 if SelectedTargets[player.Name] then
                     SelectedTargets[player.Name] = nil
-                    PlayerEntry.BackgroundColor3 = Color3.fromRGB(35, 40, 48)
+                    PlayerEntry.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
                 else
                     SelectedTargets[player.Name] = player
                     PlayerEntry.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
@@ -339,7 +402,7 @@ local function UpdateStatus()
         StatusLabel.TextColor3 = Color3.fromRGB(70, 130, 255)
     else
         StatusLabel.Text = count .. " SIEXTHER FLING terpilih" 
-        StatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+        StatusLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
     end
 end
 
@@ -353,7 +416,7 @@ local function ToggleAllPlayers(select)
                     checkboxData.Entry.BackgroundColor3 = Color3.fromRGB(70, 130, 255)
                 else
                     SelectedTargets[player.Name] = nil
-                    checkboxData.Entry.BackgroundColor3 = Color3.fromRGB(35, 40, 48)
+                    checkboxData.Entry.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
                 end
             end
         end
@@ -530,7 +593,7 @@ local function StartFling()
                     SelectedTargets[name] = nil
                     local checkbox = PlayerCheckboxes[name]
                     if checkbox then
-                        checkbox.Entry.BackgroundColor3 = Color3.fromRGB(35, 40, 48)
+                        checkbox.Entry.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
                     end
                 end
             end

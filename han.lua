@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 local environment = (type(getgenv) == "function" and getgenv()) or _G
 local Players = game:GetService("Players")
@@ -24,11 +87,11 @@ local Config = {
     MaxVisible = 3,
     MaxQueued = 40,
     Accent = Color3.fromRGB(70, 130, 255),
-    Background = Color3.fromRGB(43, 62, 91),
+    Background = Color3.fromRGB(70, 130, 255),
     BackgroundTransparency = 0.48,
     BodySize = 11,
     Text = Color3.fromRGB(255, 255, 255),
-    Secondary = Color3.fromRGB(200, 214, 236),
+    Secondary = Color3.fromRGB(219, 232, 255),
     SoundId = "rbxassetid://18723584764",
     Volume = 0.22,
     NativeBlur = true,
@@ -266,7 +329,7 @@ local function createVisual(record)
             Name = "SoftShadow" .. index,
             Position = UDim2.fromOffset(-expansion, 3 - expansion),
             Size = UDim2.new(1, expansion * 2, 1, expansion * 2),
-            BackgroundColor3 = Color3.fromRGB(10, 19, 39),
+            BackgroundColor3 = Color3.fromRGB(43, 62, 91),
             BackgroundTransparency = 0.965 - index * 0.008,
             BorderSizePixel = 0,
             ZIndex = 1,
@@ -291,9 +354,9 @@ local function createVisual(record)
         Name = "GlassTint",
         Rotation = 100,
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
-            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(219, 232, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(100, 200, 255)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(100, 200, 255)),
         }),
     }, surface)
     registerFade(record, surface, "BackgroundTransparency")
@@ -310,10 +373,10 @@ local function createVisual(record)
         Name = "GlassEdge",
         Rotation = 125,
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(133, 184, 255)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 200, 255)),
             ColorSequenceKeypoint.new(0.35, Config.Accent),
-            ColorSequenceKeypoint.new(0.75, Color3.fromRGB(55, 108, 211)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(139, 194, 255)),
+            ColorSequenceKeypoint.new(0.75, Color3.fromRGB(70, 130, 255)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(100, 200, 255)),
         }),
         Transparency = NumberSequence.new({
             NumberSequenceKeypoint.new(0, 0),
@@ -327,7 +390,7 @@ local function createVisual(record)
     local sheen = make("Frame", {
         Name = "LiquidReflection",
         Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Color3.fromRGB(178, 219, 255),
+        BackgroundColor3 = Color3.fromRGB(100, 200, 255),
         BackgroundTransparency = 0.95,
         BorderSizePixel = 0,
         ZIndex = 2,

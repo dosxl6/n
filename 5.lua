@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 -- SIEXTHER HANN.SXTHR
 
 local Players = game:GetService("Players")
@@ -43,7 +106,7 @@ local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
 mainFrame.Size = UDim2.new(0, 420, 0, 340)
 mainFrame.Position = UDim2.new(0.5, -210, 0.45, -170)
-mainFrame.BackgroundColor3 = Color3.fromRGB(15, 18, 25)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
@@ -78,7 +141,7 @@ local headerFrame = Instance.new("Frame")
 headerFrame.Name = "Header"
 headerFrame.Size = UDim2.new(1, -14, 0, 55)
 headerFrame.Position = UDim2.new(0, 7, 0, 7)
-headerFrame.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+headerFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 headerFrame.BorderSizePixel = 0
 headerFrame.Parent = mainFrame
 
@@ -120,9 +183,9 @@ local function createButton(text, name)
     local btn = Instance.new("TextButton")
     btn.Name = name
     btn.Size = UDim2.new(0, 85, 1, 0)
-    btn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     btn.Text = text
-    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     btn.Font = Enum.Font.GothamSemibold
     btn.TextSize = 9
     btn.Parent = buttonContainer
@@ -151,7 +214,7 @@ serverCount.Name = "ServerCount"
 serverCount.Size = UDim2.new(0.6, 0, 1, 0)
 serverCount.BackgroundTransparency = 1
 serverCount.Text = "Loaded 0 servers."
-serverCount.TextColor3 = Color3.fromRGB(180, 180, 180)
+serverCount.TextColor3 = Color3.fromRGB(255, 255, 255)
 serverCount.Font = Enum.Font.Gotham
 serverCount.TextSize = 11
 serverCount.TextXAlignment = Enum.TextXAlignment.Left
@@ -161,7 +224,7 @@ local refreshBtn = Instance.new("TextButton")
 refreshBtn.Name = "RefreshBtn"
 refreshBtn.Size = UDim2.new(0, 70, 1, 0)
 refreshBtn.Position = UDim2.new(1, -70, 0, 0)
-refreshBtn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
+refreshBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 refreshBtn.Text = "Refresh"
 refreshBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 refreshBtn.Font = Enum.Font.GothamSemibold
@@ -177,7 +240,7 @@ local serverList = Instance.new("ScrollingFrame")
 serverList.Name = "ServerList"
 serverList.Size = UDim2.new(1, -20, 1, -104)
 serverList.Position = UDim2.new(0, 10, 0, 98)
-serverList.BackgroundColor3 = Color3.fromRGB(18, 22, 30)
+serverList.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 serverList.BorderSizePixel = 0
 serverList.ScrollBarThickness = 4
 serverList.ScrollBarImageColor3 = Color3.fromRGB(70, 130, 255)
@@ -202,7 +265,7 @@ local function createServerEntry(index, serverData)
     local entry = Instance.new("Frame")
     entry.Name = "Server" .. index
     entry.Size = UDim2.new(1, -6, 0, 36)
-    entry.BackgroundColor3 = Color3.fromRGB(22, 27, 35)
+    entry.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     entry.BorderSizePixel = 0
     entry.Parent = serverList
     
@@ -239,7 +302,7 @@ local function createServerEntry(index, serverData)
     ping.Position = UDim2.new(0, 80, 0, 0)
     ping.BackgroundTransparency = 1
     ping.Text = "Ping: " .. serverData.ping
-    ping.TextColor3 = Color3.fromRGB(180, 180, 180)
+    ping.TextColor3 = Color3.fromRGB(255, 255, 255)
     ping.Font = Enum.Font.Gotham
     ping.TextSize = 9
     ping.TextXAlignment = Enum.TextXAlignment.Left
@@ -251,7 +314,7 @@ local function createServerEntry(index, serverData)
     region.Position = UDim2.new(0, 150, 0, 0)
     region.BackgroundTransparency = 1
     region.Text = serverData.region
-    region.TextColor3 = Color3.fromRGB(180, 180, 180)
+    region.TextColor3 = Color3.fromRGB(255, 255, 255)
     region.Font = Enum.Font.Gotham
     region.TextSize = 9
     region.TextXAlignment = Enum.TextXAlignment.Left
@@ -366,11 +429,11 @@ end
 local function setActiveButton(activeBtn)
     for _, btn in ipairs({fastestPingBtn, lowestPlayersBtn, maxPlayersBtn}) do
         if btn == activeBtn then
-            btn.BackgroundColor3 = Color3.fromRGB(35, 45, 60)
+            btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
             btn.TextColor3 = Color3.fromRGB(255, 255, 255)
         else
-            btn.BackgroundColor3 = Color3.fromRGB(25, 30, 40)
-            btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+            btn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
         end
     end
 end

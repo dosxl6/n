@@ -1,3 +1,66 @@
+-- [SIEXTHER] VIP UNIV Liquid Glass theme finisher: styles this script's own
+-- SIEXTHER panels (main frames) like the VIP UNIV main GUI. Idempotent and
+-- pcall-guarded so it can never break the host script.
+task.spawn(function()
+    local PRIMARY = Color3.fromRGB(70, 130, 255)
+    local function stylePanel(obj)
+        if not obj:IsA("Frame") then return end
+        if obj.BackgroundTransparency >= 0.99 then return end
+        if obj:FindFirstChild("VIPGlassTint") then return end
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if not ok or size.X < 90 or size.Y < 40 then return end
+        obj.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
+        obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.35)
+        local tint = Instance.new("UIGradient")
+        tint.Name = "VIPGlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = obj
+        if not obj:FindFirstChildOfClass("UICorner") then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = obj
+        end
+        if not obj:FindFirstChildOfClass("UIStroke") then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = PRIMARY
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.2
+            stroke.Parent = obj
+        end
+    end
+    local function sweep(root)
+        if not root then return end
+        for _, gui in ipairs(root:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "SiextherIlhan"
+                and string.find(string.upper(gui.Name), "SIEXTHER", 1, true) then
+                for _, child in ipairs(gui:GetChildren()) do
+                    pcall(stylePanel, child)
+                end
+                for _, desc in ipairs(gui:GetDescendants()) do
+                    if desc:IsA("Frame") and desc.Parent and desc.Parent:IsA("Frame")
+                        and (desc.Name == "MainFrame" or desc.Name == "Main" or desc.Name == "Window") then
+                        pcall(stylePanel, desc)
+                    end
+                end
+            end
+        end
+    end
+    for _, delay in ipairs({1, 2, 3, 4, 5}) do
+        task.wait(delay)
+        pcall(function()
+            local plr = game:GetService("Players").LocalPlayer
+            if plr then sweep(plr:FindFirstChildOfClass("PlayerGui")) end
+        end)
+        pcall(function() sweep(game:GetService("CoreGui")) end)
+        pcall(function() if gethui then sweep(gethui()) end end)
+    end
+end)
+
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -31,7 +94,7 @@ ScreenGui.Parent = game:GetService("CoreGui")
 local MainFrame = Instance.new("Frame")
 MainFrame.Size = UDim2.new(0, 280, 0, 200)
 MainFrame.Position = UDim2.new(0.5, -140, 0.5, -100)
-MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 MainFrame.Active = true
 MainFrame.Draggable = true
 MainFrame.ClipsDescendants = true
@@ -49,7 +112,7 @@ mainStroke.Parent = MainFrame
 -- Navbar
 local Navbar = Instance.new("Frame")
 Navbar.Size = UDim2.new(1, 0, 0, 30)
-Navbar.BackgroundColor3 = Color3.fromRGB(10, 10, 20)
+Navbar.BackgroundColor3 = Color3.fromRGB(30, 44, 68)
 Navbar.Parent = MainFrame
 
 local navCorner = Instance.new("UICorner")
@@ -95,7 +158,7 @@ end)
 local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Size = UDim2.new(0, 24, 0, 24)
 MinimizeBtn.Position = UDim2.new(1, -56, 0.5, -12)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
 MinimizeBtn.Text = "–"
 MinimizeBtn.Font = Enum.Font.GothamBold
 MinimizeBtn.TextSize = 16
@@ -125,7 +188,7 @@ closeCorner.Parent = CloseBtn
 local MiniFrame = Instance.new("TextButton")
 MiniFrame.Size = UDim2.new(0, 41, 0, 41)
 MiniFrame.Position = UDim2.new(0, 15, 0.5, -22)
-MiniFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MiniFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 MiniFrame.Text = "SX"
 MiniFrame.Font = Enum.Font.GothamBold
 MiniFrame.TextSize = 25
@@ -174,7 +237,7 @@ Content.Parent = MainFrame
 local ToggleBtn = Instance.new("TextButton")
 ToggleBtn.Size = UDim2.new(1, 0, 0, 38)
 ToggleBtn.Position = UDim2.new(0, 0, 0, 0)
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 ToggleBtn.Text = "SIEXTHER | OFF"
 ToggleBtn.Font = Enum.Font.GothamBold
 ToggleBtn.TextSize = 14
@@ -193,7 +256,7 @@ ModeLabel.BackgroundTransparency = 1
 ModeLabel.Text = "MODE POSISI: BADAN"
 ModeLabel.Font = Enum.Font.GothamBold
 ModeLabel.TextSize = 11
-ModeLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+ModeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 ModeLabel.TextXAlignment = Enum.TextXAlignment.Left
 ModeLabel.Parent = Content
 
@@ -209,7 +272,7 @@ local function createModeButton(text, position, mode)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0.48, 0, 0, 32)
     btn.Position = position
-    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
     btn.Text = text
     btn.Font = Enum.Font.GothamBold
     btn.TextSize = 11
@@ -226,7 +289,7 @@ local function createModeButton(text, position, mode)
         -- Update all buttons
         for _, child in pairs(ModeContainer:GetChildren()) do
             if child:IsA("TextButton") then
-                child.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+                child.BackgroundColor3 = Color3.fromRGB(52, 74, 108)
             end
         end
         
@@ -673,7 +736,7 @@ ToggleBtn.MouseButton1Click:Connect(function()
         mulaBringPart()
     else
         ToggleBtn.Text = "SIEXTHER | OFF"
-        ToggleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
         
         stopUnanchor()
         stopBringPart()
@@ -712,7 +775,7 @@ LocalPlayer.CharacterAdded:Connect(function(newChar)
         stopUnanchor()
         stopBringPart()
         ToggleBtn.Text = "SIEXTHER | OFF"
-        ToggleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
     end
 end)
 
