@@ -1,17 +1,84 @@
--- [SIEXTHER] VIP UNIV Liquid Glass theme v2: restyles this script's SIEXTHER
--- GUIs exactly like the VIP UNIV main GUI (settings.Glass in VIPUNIV.lua):
---   main panel : Color3 43,62,91 at 0.48 transparency + GlassTint gradient
---   cards/etc  : Color3 219,232,255 at 0.88 transparency + GlassFill gradient
---                + glass edge stroke (primary 70,130,255, transparency 0.62)
---   blue parts : kept primary, given a slight glass transparency
---   red/green/other status colors are left untouched.
--- Everything is pcall-guarded and idempotent; it only watches SIEXTHER-named
--- ScreenGuis and never touches the main VIP UNIV GUI ("SiextherIlhan").
+-- [SIEXTHER] VIP UNIV Liquid Glass theme v3.
+-- The theme code below is copied from VIPUNIV.lua itself: the `settings`
+-- palette, `settings.Glass.surface`, `settings.Glass.card`, and the main
+-- panel block (GlassTint + LiquidInnerRim + LiquidSheen animation +
+-- GlassShadow + Blur "Ilhan"). It is applied to this script's SIEXTHER GUIs
+-- so they look exactly like the VIP UNIV main GUI, animations included.
+-- Singleton: only the first loaded copy runs; everything is pcall-guarded.
+if getgenv and getgenv().SIEXTHER_VIP_GLASS_V3 then return end
+if getgenv then getgenv().SIEXTHER_VIP_GLASS_V3 = true end
 task.spawn(function()
-    local PRIMARY = Color3.fromRGB(70, 130, 255)
-    local PANEL = Color3.fromRGB(43, 62, 91)
-    local CARD = Color3.fromRGB(219, 232, 255)
-    local WHITE = Color3.fromRGB(255, 255, 255)
+    local TweenService = game:GetService("TweenService")
+    local Lighting = game:GetService("Lighting")
+
+    -- ===== copied from VIPUNIV.lua: palette + Glass =====
+    local settings = {
+        primaryColor = Color3.fromRGB(70, 130, 255),
+        accentColor = Color3.fromRGB(100, 200, 255),
+        bgColor = Color3.fromRGB(43, 62, 91),
+        buttonColor = Color3.fromRGB(219, 232, 255),
+        textColor = Color3.fromRGB(255, 255, 255)
+    }
+    settings.Glass = {
+        panelTransparency = 0.48,
+        cardTransparency = 0.88,
+        blurSize = 18,
+    }
+    function settings.Glass.surface(object, transparency, radius, edge)
+        object.BackgroundTransparency = transparency
+        object.BorderSizePixel = 0
+        local corner = object:FindFirstChildOfClass("UICorner") or Instance.new("UICorner", object)
+        corner.CornerRadius = UDim.new(0, radius)
+        local stroke = object:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", object)
+        stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        stroke.Color = settings.primaryColor
+        stroke.Thickness = radius >= 20 and 1.6 or 1
+        stroke.Transparency = edge or 0.78
+        if not stroke:FindFirstChild("GlassEdge") then
+            local shine = Instance.new("UIGradient")
+            shine.Name = "GlassEdge"
+            shine.Rotation = 125
+            shine.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(133, 184, 255)),
+                ColorSequenceKeypoint.new(0.35, settings.primaryColor),
+                ColorSequenceKeypoint.new(0.75, Color3.fromRGB(55, 108, 211)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(139, 194, 255)),
+            })
+            shine.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0),
+                NumberSequenceKeypoint.new(0.38, 0.36),
+                NumberSequenceKeypoint.new(0.72, 0.78),
+                NumberSequenceKeypoint.new(1, 0.12),
+            })
+            shine.Parent = stroke
+        end
+    end
+    function settings.Glass.card(object)
+        if not object:IsA("GuiObject") or object.BackgroundTransparency == 1 then return end
+        object.BackgroundColor3 = settings.buttonColor
+        settings.Glass.surface(object, settings.Glass.cardTransparency, 11, 0.62)
+        if not object:FindFirstChild("GlassFill") then
+            local fill = Instance.new("UIGradient")
+            fill.Name = "GlassFill"
+            fill.Rotation = 105
+            fill.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+                ColorSequenceKeypoint.new(0.48, Color3.fromRGB(183, 207, 243)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 244, 255)),
+            })
+            fill.Parent = object
+        end
+        if object:IsA("TextButton") then
+            object.AutoButtonColor = false
+            object.MouseEnter:Connect(function()
+                TweenService:Create(object, TweenInfo.new(0.16), {BackgroundTransparency = 0.84}):Play()
+            end)
+            object.MouseLeave:Connect(function()
+                TweenService:Create(object, TweenInfo.new(0.2), {BackgroundTransparency = settings.Glass.cardTransparency}):Play()
+            end)
+        end
+    end
+    -- ===== end of copied theme code =====
 
     local function spread(c)
         return (math.max(c.R, math.max(c.G, c.B)) - math.min(c.R, math.min(c.G, c.B))) * 255
@@ -23,99 +90,176 @@ task.spawn(function()
         return spread(c) > 60 and not isBlue(c)
     end
 
-    local function addCorner(obj, radius)
-        if not obj:FindFirstChildOfClass("UICorner") then
-            local corner = Instance.new("UICorner")
-            corner.CornerRadius = UDim.new(0, radius)
-            corner.Parent = obj
+    local panels = {} -- [panel] = ScreenGui, for the blur loop
+
+    -- Copied from VIPUNIV.lua's main panel block, with `siexther` -> panel
+    -- and `screenGui` -> gui: GlassTint, LiquidInnerRim, LiquidSheen
+    -- (the sweeping glass animation), GlassShadow.
+    local function stylePanel(panel, gui)
+        if panel:GetAttribute("VIPGlassPanel") then
+            panel.BackgroundColor3 = settings.bgColor
+            settings.Glass.surface(panel, settings.Glass.panelTransparency, 22, 0.18)
+            return
         end
-    end
-    local function addStroke(obj, thickness, transparency)
-        if not obj:FindFirstChildOfClass("UIStroke") then
-            local stroke = Instance.new("UIStroke")
-            stroke.Color = PRIMARY
-            stroke.Thickness = thickness
-            stroke.Transparency = transparency
-            stroke.Parent = obj
+        panel:SetAttribute("VIPGlassPanel", true)
+        panel.BackgroundColor3 = settings.bgColor
+        panel.BorderSizePixel = 0
+        panel.ClipsDescendants = true
+        settings.Glass.surface(panel, settings.Glass.panelTransparency, 22, 0.18)
+        panels[panel] = gui
+
+        local tint = Instance.new("UIGradient")
+        tint.Name = "GlassTint"
+        tint.Rotation = 100
+        tint.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+        })
+        tint.Parent = panel
+        local innerRim = Instance.new("Frame")
+        innerRim.Name = "LiquidInnerRim"
+        innerRim.Active = false
+        innerRim.Size = UDim2.new(1, -6, 1, -6)
+        innerRim.Position = UDim2.new(0, 3, 0, 3)
+        innerRim.BackgroundTransparency = 1
+        innerRim.ZIndex = panel.ZIndex
+        innerRim.Parent = panel
+        Instance.new("UICorner", innerRim).CornerRadius = UDim.new(0, 19)
+        local rimStroke = Instance.new("UIStroke", innerRim)
+        rimStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        rimStroke.Color = Color3.fromRGB(146, 193, 255)
+        rimStroke.Transparency = 0.77
+        rimStroke.Thickness = 1
+        local rimShine = Instance.new("UIGradient", rimStroke)
+        rimShine.Rotation = 105
+        rimShine.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.08),
+            NumberSequenceKeypoint.new(0.48, 0.85),
+            NumberSequenceKeypoint.new(1, 0.26),
+        })
+
+        local sheen = Instance.new("Frame")
+        sheen.Name = "LiquidSheen"
+        sheen.Active = false
+        sheen.Position = UDim2.new(0, -90, 0, 0)
+        sheen.Size = UDim2.new(0, 92, 1, 0)
+        sheen.Rotation = -12
+        sheen.BackgroundColor3 = Color3.fromRGB(178, 219, 255)
+        sheen.BackgroundTransparency = 0.95
+        sheen.BorderSizePixel = 0
+        sheen.ZIndex = panel.ZIndex
+        sheen.Parent = panel
+        local sheenFade = Instance.new("UIGradient", sheen)
+        sheenFade.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.45, 0.18),
+            NumberSequenceKeypoint.new(0.55, 0.18),
+            NumberSequenceKeypoint.new(1, 1),
+        })
+        task.spawn(function()
+            while panel.Parent do
+                if panel.Visible and gui.Enabled then
+                    sheen.Position = UDim2.new(0, -90, 0, 0)
+                    local sweep = TweenService:Create(sheen,
+                        TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                        {Position = UDim2.new(1, 60, 0, 0)})
+                    sweep:Play()
+                    sweep.Completed:Wait()
+                end
+                task.wait(7)
+            end
+        end)
+        -- Exterior soft shadow is a sibling so it cannot cover or intercept controls.
+        local shadow = Instance.new("Frame")
+        shadow.Name = "GlassShadow"
+        shadow.AnchorPoint = panel.AnchorPoint
+        shadow.BackgroundTransparency = 1
+        shadow.ZIndex = panel.ZIndex
+        shadow.Visible = false
+        shadow.Parent = gui
+        for i = 1, 5 do
+            local layer = Instance.new("Frame")
+            layer.Name = "ShadowLayer"
+            layer.AnchorPoint = Vector2.new(0.5, 0.5)
+            layer.Position = UDim2.new(0.5, 0, 0.5, 5)
+            layer.Size = UDim2.new(1, i * 5, 1, i * 5)
+            layer.BackgroundColor3 = Color3.fromRGB(4, 8, 18)
+            layer.BackgroundTransparency = 0.96
+            layer.BorderSizePixel = 0
+            layer.ZIndex = panel.ZIndex
+            layer.Parent = shadow
+            Instance.new("UICorner", layer).CornerRadius = UDim.new(0, 22 + i * 2)
         end
-    end
-    local function addGradient(obj, name, rotation, colors)
-        if obj:FindFirstChild(name) then return end
-        local grad = Instance.new("UIGradient")
-        grad.Name = name
-        grad.Rotation = rotation
-        grad.Color = ColorSequence.new(colors)
-        grad.Parent = obj
+        local function syncShadow()
+            shadow.Position = panel.Position
+            shadow.Size = panel.Size
+            shadow.Visible = panel.Visible and gui.Enabled
+        end
+        panel:GetPropertyChangedSignal("Position"):Connect(syncShadow)
+        panel:GetPropertyChangedSignal("Size"):Connect(syncShadow)
+        panel:GetPropertyChangedSignal("Visible"):Connect(syncShadow)
+        gui:GetPropertyChangedSignal("Enabled"):Connect(syncShadow)
+        syncShadow()
     end
 
-    local applyGlass
-    applyGlass = function(obj)
-        if not (obj:IsA("Frame") or obj:IsA("TextButton") or obj:IsA("TextLabel")
-            or obj:IsA("TextBox") or obj:IsA("ScrollingFrame")) then return end
+    local function styleCard(obj)
         if obj.BackgroundTransparency >= 0.99 then return end
         local c = obj.BackgroundColor3
         if isSemantic(c) then return end
-        obj:SetAttribute("VIPGlassBusy", true)
+        if isBlue(c) then
+            -- Active/primary element: keep its blue, give it the glass edge.
+            settings.Glass.surface(obj, math.max(obj.BackgroundTransparency, 0.15), 11, 0.62)
+            obj.BackgroundColor3 = c
+            return
+        end
+        settings.Glass.card(obj)
+        if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+            local tc = obj.TextColor3
+            if spread(tc) <= 45 and tc ~= settings.textColor then
+                obj.TextColor3 = settings.textColor
+            end
+        end
+        obj:SetAttribute("VIPGlassed", true)
+    end
+
+    local styleObject
+    styleObject = function(obj, gui)
+        if not (obj:IsA("Frame") or obj:IsA("TextButton") or obj:IsA("TextLabel")
+            or obj:IsA("TextBox") or obj:IsA("ScrollingFrame")) then return end
+        if obj.Name == "LiquidInnerRim" or obj.Name == "LiquidSheen"
+            or obj.Name == "GlassShadow" or obj.Name == "ShadowLayer" then return end
         local parent = obj.Parent
-        local styled = false
+        local isMainPanel = false
         if obj:IsA("Frame") and parent and parent:IsA("ScreenGui") then
             local ok, size = pcall(function() return obj.AbsoluteSize end)
             if ok and size.X >= 110 and size.Y >= 55 then
-                obj.BackgroundColor3 = PANEL
-                obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.48)
-                addGradient(obj, "VIPGlassTint", 100, {
-                    ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
-                    ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
-                    ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
-                })
-                addCorner(obj, 12)
-                addStroke(obj, 2, 0.18)
-                styled = true
+                isMainPanel = true
+            elseif ok and not obj:GetAttribute("VIPGlassRetry") then
+                obj:SetAttribute("VIPGlassRetry", true)
+                task.delay(1, function()
+                    if obj.Parent then pcall(styleObject, obj, gui) end
+                end)
             end
         end
-        if not styled then
-            if isBlue(c) then
-                if obj.BackgroundTransparency < 0.15 then
-                    obj.BackgroundTransparency = 0.15
-                end
-                styled = true
-            else
-                obj.BackgroundColor3 = CARD
-                obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, 0.88)
-                addGradient(obj, "VIPGlassFill", 105, {
-                    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-                    ColorSequenceKeypoint.new(0.48, Color3.fromRGB(183, 207, 243)),
-                    ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 244, 255)),
-                })
-                addCorner(obj, 11)
-                addStroke(obj, 1, 0.62)
-                styled = true
-            end
+        if isMainPanel then
+            pcall(stylePanel, obj, gui)
+        else
+            pcall(styleCard, obj)
         end
-        if styled and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) then
-            local tc = obj.TextColor3
-            if spread(tc) <= 45 and tc ~= WHITE then
-                obj.TextColor3 = WHITE
-            end
-        end
-        obj:SetAttribute("VIPGlassBusy", false)
-        if styled then obj:SetAttribute("VIPGlassed", true) end
-    end
-
-    local function styleObject(obj)
-        pcall(applyGlass, obj)
-        -- Scripts often reset a button/frame back to their old dark color
-        -- after a press or state change: re-glass neutral colors, but let
-        -- blue/state colors win.
-        if obj:IsA("GuiObject") and not obj:GetAttribute("VIPGlassWatchObj") then
+        if not obj:GetAttribute("VIPGlassWatchObj") then
             obj:SetAttribute("VIPGlassWatchObj", true)
             obj:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
-                if obj:GetAttribute("VIPGlassBusy") then return end
-                if not obj:GetAttribute("VIPGlassed") then return end
+                -- A script resetting its old dark color gets re-glassed;
+                -- blue/state and semantic colors are left alone.
                 local c = obj.BackgroundColor3
                 if isSemantic(c) or isBlue(c) then return end
-                if c == CARD or c == PANEL then return end
-                pcall(applyGlass, obj)
+                if c == settings.buttonColor or c == settings.bgColor then return end
+                if obj:GetAttribute("VIPGlassPanel") then
+                    pcall(stylePanel, obj, gui)
+                elseif obj:GetAttribute("VIPGlassed") then
+                    pcall(styleCard, obj)
+                end
             end)
         end
     end
@@ -124,11 +268,11 @@ task.spawn(function()
         if gui:GetAttribute("VIPGlassWatch") then return end
         gui:SetAttribute("VIPGlassWatch", true)
         for _, desc in ipairs(gui:GetDescendants()) do
-            styleObject(desc)
+            styleObject(desc, gui)
         end
         gui.DescendantAdded:Connect(function(desc)
             task.wait(0.05)
-            styleObject(desc)
+            styleObject(desc, gui)
         end)
     end
 
@@ -171,6 +315,33 @@ task.spawn(function()
             pcall(sweep, root)
         end
     end
+
+    -- Blur "Ilhan" like VIPUNIV (blurSize 18 while a glass panel is open).
+    -- If the main VIPUNIV GUI's own blur is already on, don't stack.
+    local blurEffect = Instance.new("BlurEffect")
+    blurEffect.Name = "IlhanGlassSub"
+    blurEffect.Size = 0
+    blurEffect.Parent = Lighting
+    task.spawn(function()
+    while true do
+        task.wait(0.5)
+        local want = 0
+        local mainBlur = Lighting:FindFirstChild("Ilhan")
+        if not (mainBlur and mainBlur.Size and mainBlur.Size > 0) then
+            for panel, gui in pairs(panels) do
+                if not panel.Parent or not gui.Parent then
+                    panels[panel] = nil
+                elseif panel.Visible and gui.Enabled then
+                    want = settings.Glass.blurSize
+                    break
+                end
+            end
+        end
+        if blurEffect.Size ~= want then
+            blurEffect.Size = want
+        end
+    end
+    end)
 end)
 
 local TextChatService = game:GetService("TextChatService")
