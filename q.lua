@@ -1,12 +1,17 @@
--- [SIEXTHER] VIP UNIV Liquid Glass theme v3.
--- The theme code below is copied from VIPUNIV.lua itself: the `settings`
--- palette, `settings.Glass.surface`, `settings.Glass.card`, and the main
--- panel block (GlassTint + LiquidInnerRim + LiquidSheen animation +
--- GlassShadow + Blur "Ilhan"). It is applied to this script's SIEXTHER GUIs
--- so they look exactly like the VIP UNIV main GUI, animations included.
+-- [SIEXTHER] VIP UNIV Liquid Glass theme v4 (compact fix).
+-- Theme values/functions are copied from VIPUNIV.lua (settings palette,
+-- settings.Glass.surface / .card, GlassTint, LiquidInnerRim, LiquidSheen,
+-- GlassShadow, Blur "Ilhan"), but applied compact-safely:
+--  * Rim/Sheen frames are only added to panels WITHOUT a UI layout object
+--    (in VIPUNIV the panel has none; adding Frames to a layout panel would
+--    scramble its layout), and only to ONE main panel per ScreenGui.
+--  * Tiny/thin elements (bars, dots, dividers, slider fills) are skipped;
+--    small elements are only recolored, no corner/stroke/gradient added.
+--  * Corner radius scales with element size instead of forcing 11/22.
+--  * ScrollingFrame backgrounds are left as authored.
 -- Singleton: only the first loaded copy runs; everything is pcall-guarded.
-if getgenv and getgenv().SIEXTHER_VIP_GLASS_V3 then return end
-if getgenv then getgenv().SIEXTHER_VIP_GLASS_V3 = true end
+if getgenv and getgenv().SIEXTHER_VIP_GLASS_V4 then return end
+if getgenv then getgenv().SIEXTHER_VIP_GLASS_V4 = true end
 task.spawn(function()
     local TweenService = game:GetService("TweenService")
     local Lighting = game:GetService("Lighting")
@@ -53,10 +58,12 @@ task.spawn(function()
             shine.Parent = stroke
         end
     end
-    function settings.Glass.card(object)
+    -- settings.Glass.card from VIPUNIV, with the corner radius passed in so
+    -- small elements stay compact (VIPUNIV calls it with 11 for its cards).
+    local function glassCard(object, radius)
         if not object:IsA("GuiObject") or object.BackgroundTransparency == 1 then return end
         object.BackgroundColor3 = settings.buttonColor
-        settings.Glass.surface(object, settings.Glass.cardTransparency, 11, 0.62)
+        settings.Glass.surface(object, settings.Glass.cardTransparency, radius, 0.62)
         if not object:FindFirstChild("GlassFill") then
             local fill = Instance.new("UIGradient")
             fill.Name = "GlassFill"
@@ -89,23 +96,35 @@ task.spawn(function()
     local function isSemantic(c)
         return spread(c) > 60 and not isBlue(c)
     end
+    local function absSize(obj)
+        local ok, size = pcall(function() return obj.AbsoluteSize end)
+        if ok and size then return size end
+        return Vector2.new(0, 0)
+    end
+    local function compactRadius(size, maxRadius)
+        local m = math.min(size.X, size.Y)
+        if m <= 0 then return maxRadius end
+        return math.max(4, math.min(maxRadius, math.floor(m / 3)))
+    end
 
-    local panels = {} -- [panel] = ScreenGui, for the blur loop
+    local panels = {}     -- [panel] = ScreenGui, for the blur loop
+    local mainPanels = {} -- [ScreenGui] = panel that gets the full treatment
 
-    -- Copied from VIPUNIV.lua's main panel block, with `siexther` -> panel
-    -- and `screenGui` -> gui: GlassTint, LiquidInnerRim, LiquidSheen
-    -- (the sweeping glass animation), GlassShadow.
-    local function stylePanel(panel, gui)
+    -- Panel block copied from VIPUNIV (GlassTint / LiquidInnerRim /
+    -- LiquidSheen / GlassShadow). `full` adds rim+sheen+shadow; light
+    -- panels only get surface + tint.
+    local function stylePanel(panel, gui, full)
+        local size = absSize(panel)
+        local radius = compactRadius(size, 22)
         if panel:GetAttribute("VIPGlassPanel") then
             panel.BackgroundColor3 = settings.bgColor
-            settings.Glass.surface(panel, settings.Glass.panelTransparency, 22, 0.18)
+            settings.Glass.surface(panel, settings.Glass.panelTransparency, radius, 0.18)
             return
         end
         panel:SetAttribute("VIPGlassPanel", true)
         panel.BackgroundColor3 = settings.bgColor
         panel.BorderSizePixel = 0
-        panel.ClipsDescendants = true
-        settings.Glass.surface(panel, settings.Glass.panelTransparency, 22, 0.18)
+        settings.Glass.surface(panel, settings.Glass.panelTransparency, radius, 0.18)
         panels[panel] = gui
 
         local tint = Instance.new("UIGradient")
@@ -117,6 +136,9 @@ task.spawn(function()
             ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
         })
         tint.Parent = panel
+        if not full then return end
+
+        panel.ClipsDescendants = true
         local innerRim = Instance.new("Frame")
         innerRim.Name = "LiquidInnerRim"
         innerRim.Active = false
@@ -175,7 +197,7 @@ task.spawn(function()
         shadow.Name = "GlassShadow"
         shadow.AnchorPoint = panel.AnchorPoint
         shadow.BackgroundTransparency = 1
-        shadow.ZIndex = panel.ZIndex
+        shadow.ZIndex = math.max(1, panel.ZIndex - 1)
         shadow.Visible = false
         shadow.Parent = gui
         for i = 1, 5 do
@@ -187,7 +209,7 @@ task.spawn(function()
             layer.BackgroundColor3 = Color3.fromRGB(4, 8, 18)
             layer.BackgroundTransparency = 0.96
             layer.BorderSizePixel = 0
-            layer.ZIndex = panel.ZIndex
+            layer.ZIndex = shadow.ZIndex
             layer.Parent = shadow
             Instance.new("UICorner", layer).CornerRadius = UDim.new(0, 22 + i * 2)
         end
@@ -207,13 +229,24 @@ task.spawn(function()
         if obj.BackgroundTransparency >= 0.99 then return end
         local c = obj.BackgroundColor3
         if isSemantic(c) then return end
+        local size = absSize(obj)
+        local minDim = math.min(size.X, size.Y)
+        if size.X > 0 and minDim < 12 then return end -- bars, dots, dividers, fills
         if isBlue(c) then
             -- Active/primary element: keep its blue, give it the glass edge.
-            settings.Glass.surface(obj, math.max(obj.BackgroundTransparency, 0.15), 11, 0.62)
+            settings.Glass.surface(obj, math.max(obj.BackgroundTransparency, 0.15), compactRadius(size, 11), 0.62)
             obj.BackgroundColor3 = c
+            obj:SetAttribute("VIPGlassed", true)
             return
         end
-        settings.Glass.card(obj)
+        if size.Y > 0 and size.Y < 22 then
+            -- Small element: recolor only, no added corner/stroke/gradient.
+            obj.BackgroundColor3 = settings.buttonColor
+            obj.BackgroundTransparency = math.max(obj.BackgroundTransparency, settings.Glass.cardTransparency)
+            obj:SetAttribute("VIPGlassed", true)
+            return
+        end
+        glassCard(obj, compactRadius(size, 11))
         if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
             local tc = obj.TextColor3
             if spread(tc) <= 45 and tc ~= settings.textColor then
@@ -226,37 +259,43 @@ task.spawn(function()
     local styleObject
     styleObject = function(obj, gui)
         if not (obj:IsA("Frame") or obj:IsA("TextButton") or obj:IsA("TextLabel")
-            or obj:IsA("TextBox") or obj:IsA("ScrollingFrame")) then return end
+            or obj:IsA("TextBox")) then return end
         if obj.Name == "LiquidInnerRim" or obj.Name == "LiquidSheen"
             or obj.Name == "GlassShadow" or obj.Name == "ShadowLayer" then return end
         local parent = obj.Parent
-        local isMainPanel = false
+        local isPanel = false
         if obj:IsA("Frame") and parent and parent:IsA("ScreenGui") then
-            local ok, size = pcall(function() return obj.AbsoluteSize end)
-            if ok and size.X >= 110 and size.Y >= 55 then
-                isMainPanel = true
-            elseif ok and not obj:GetAttribute("VIPGlassRetry") then
+            local size = absSize(obj)
+            if size.X >= 110 and size.Y >= 55 then
+                isPanel = true
+            elseif not obj:GetAttribute("VIPGlassRetry") then
                 obj:SetAttribute("VIPGlassRetry", true)
                 task.delay(1, function()
                     if obj.Parent then pcall(styleObject, obj, gui) end
                 end)
             end
         end
-        if isMainPanel then
-            pcall(stylePanel, obj, gui)
+        if isPanel then
+            if not mainPanels[gui] then
+                local hasLayout = obj:FindFirstChildOfClass("UIListLayout")
+                    or obj:FindFirstChildOfClass("UIGridLayout")
+                    or obj:FindFirstChildOfClass("UIPageLayout")
+                mainPanels[gui] = obj
+                pcall(stylePanel, obj, gui, not hasLayout)
+            else
+                pcall(stylePanel, obj, gui, false)
+            end
         else
             pcall(styleCard, obj)
         end
         if not obj:GetAttribute("VIPGlassWatchObj") then
             obj:SetAttribute("VIPGlassWatchObj", true)
             obj:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
-                -- A script resetting its old dark color gets re-glassed;
-                -- blue/state and semantic colors are left alone.
                 local c = obj.BackgroundColor3
                 if isSemantic(c) or isBlue(c) then return end
                 if c == settings.buttonColor or c == settings.bgColor then return end
                 if obj:GetAttribute("VIPGlassPanel") then
-                    pcall(stylePanel, obj, gui)
+                    pcall(stylePanel, obj, gui, mainPanels[gui] == obj)
                 elseif obj:GetAttribute("VIPGlassed") then
                     pcall(styleCard, obj)
                 end
@@ -264,12 +303,36 @@ task.spawn(function()
         end
     end
 
-    local function watchGui(gui)
-        if gui:GetAttribute("VIPGlassWatch") then return end
-        gui:SetAttribute("VIPGlassWatch", true)
+    local function rescan(gui)
+        -- Pick the largest direct-child frame as the main panel first, so
+        -- the full treatment lands on the real window, not a random frame.
+        if not mainPanels[gui] then
+            local best, bestArea = nil, 0
+            for _, child in ipairs(gui:GetChildren()) do
+                if child:IsA("Frame") then
+                    local s = absSize(child)
+                    if s.X >= 110 and s.Y >= 55 and s.X * s.Y > bestArea then
+                        best, bestArea = child, s.X * s.Y
+                    end
+                end
+            end
+            if best then
+                local hasLayout = best:FindFirstChildOfClass("UIListLayout")
+                    or best:FindFirstChildOfClass("UIGridLayout")
+                    or best:FindFirstChildOfClass("UIPageLayout")
+                mainPanels[gui] = best
+                pcall(stylePanel, best, gui, not hasLayout)
+            end
+        end
         for _, desc in ipairs(gui:GetDescendants()) do
             styleObject(desc, gui)
         end
+    end
+
+    local function watchGui(gui)
+        if gui:GetAttribute("VIPGlassWatch") then return end
+        gui:SetAttribute("VIPGlassWatch", true)
+        rescan(gui)
         gui.DescendantAdded:Connect(function(desc)
             task.wait(0.05)
             styleObject(desc, gui)
@@ -284,7 +347,10 @@ task.spawn(function()
     local function sweep(root)
         if not root then return end
         for _, child in ipairs(root:GetChildren()) do
-            if isTarget(child) then pcall(watchGui, child) end
+            if isTarget(child) then
+                pcall(watchGui, child)
+                if child:GetAttribute("VIPGlassWatch") then pcall(rescan, child) end
+            end
         end
     end
 
@@ -323,24 +389,24 @@ task.spawn(function()
     blurEffect.Size = 0
     blurEffect.Parent = Lighting
     task.spawn(function()
-    while true do
-        task.wait(0.5)
-        local want = 0
-        local mainBlur = Lighting:FindFirstChild("Ilhan")
-        if not (mainBlur and mainBlur.Size and mainBlur.Size > 0) then
-            for panel, gui in pairs(panels) do
-                if not panel.Parent or not gui.Parent then
-                    panels[panel] = nil
-                elseif panel.Visible and gui.Enabled then
-                    want = settings.Glass.blurSize
-                    break
+        while true do
+            task.wait(0.5)
+            local want = 0
+            local mainBlur = Lighting:FindFirstChild("Ilhan")
+            if not (mainBlur and mainBlur.Size and mainBlur.Size > 0) then
+                for panel, gui in pairs(panels) do
+                    if not panel.Parent or not gui.Parent then
+                        panels[panel] = nil
+                    elseif panel.Visible and gui.Enabled then
+                        want = settings.Glass.blurSize
+                        break
+                    end
                 end
             end
+            if blurEffect.Size ~= want then
+                blurEffect.Size = want
+            end
         end
-        if blurEffect.Size ~= want then
-            blurEffect.Size = want
-        end
-    end
     end)
 end)
 
