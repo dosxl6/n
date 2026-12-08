@@ -117,7 +117,7 @@ screenGui.Name = "MinimalInvisibleUI"
 screenGui.Parent = CoreGui
 screenGui.ResetOnSpawn = false
 screenGui.IgnoreGuiInset = true
-screenGui.DisplayOrder = 999
+screenGui.DisplayOrder = 100
 
 local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
