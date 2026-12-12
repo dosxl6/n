@@ -269,7 +269,7 @@ local BgColor = Color3.fromRGB(137, 165, 255)
 local ScrollBgColor = Color3.fromRGB(240, 255, 255)
 local UiButColor = Color3.new(0, 0, 0) -- Color of GUI's buttons and Texts
 local TextBgColor = Color3.fromRGB(255, 255, 255)
-local ButtonCol = Color3.fromRGB(192, 191, 211) -- R6 Button Color
+local ButtonCol = Color3.fromRGB(219, 232, 255) -- R6 Button Color
 local ButtonSelectCol = Color3.fromRGB(255, 255, 255) -- R6 Button lighter color (idk how to make it just darker BgColor yet)
 
 --Restart Values
@@ -513,29 +513,29 @@ local function CreateGui()
 		ScrollBgColor = Color3.fromRGB(240, 255, 255)
 		UiButColor = Color3.new(0, 0, 0)
 		TextBgColor = Color3.fromRGB(255, 255, 255)
-		ButtonCol = Color3.fromRGB(192, 191, 211)
+		ButtonCol = Color3.fromRGB(219, 232, 255)
 		ButtonSelectCol = Color3.fromRGB(255, 255, 255)
 	elseif Theme == "LightPurple" then
 		BgColor = Color3.fromRGB(137, 165, 255)
 		ScrollBgColor = Color3.fromRGB(240, 255, 255)
 		UiButColor = Color3.new(0, 0, 0)
 		TextBgColor = Color3.fromRGB(255, 255, 255)
-		ButtonCol = Color3.fromRGB(192, 191, 211)
+		ButtonCol = Color3.fromRGB(219, 232, 255)
 		ButtonSelectCol = Color3.fromRGB(255, 255, 255)
 	elseif Theme == "LightYellow" then
 		BgColor = Color3.fromRGB(255, 250, 112)
 		ScrollBgColor = Color3.fromRGB(240, 255, 255)
 		UiButColor = Color3.new(0, 0, 0)
 		TextBgColor = Color3.fromRGB(255, 255, 255)
-		ButtonCol = Color3.fromRGB(192, 191, 211)
+		ButtonCol = Color3.fromRGB(219, 232, 255)
 		ButtonSelectCol = Color3.fromRGB(255, 255, 255)
 	elseif Theme == "Black" then
-		BgColor = Color3.fromRGB(65, 65, 65)
-		ScrollBgColor = Color3.fromRGB(20, 20, 20)
+		BgColor = Color3.fromRGB(219, 232, 255)
+		ScrollBgColor = Color3.fromRGB(50, 65, 90)
 		UiButColor = Color3.new(1, 1, 1)
-		TextBgColor = Color3.fromRGB(30, 30, 30)
-		ButtonCol = Color3.fromRGB(65, 65, 65)
-		ButtonSelectCol = Color3.fromRGB(129, 129, 129)
+		TextBgColor = Color3.fromRGB(43, 62, 91)
+		ButtonCol = Color3.fromRGB(219, 232, 255)
+		ButtonSelectCol = Color3.fromRGB(255, 255, 255)
 	end
 
 	local function AddVPF()
@@ -545,9 +545,9 @@ local function CreateGui()
 		ViewportFrame.BackgroundTransparency = 1
 		ViewportFrame.Size = UDim2.new(0, 225, 0, 285)
 		ViewportFrame.Position = UDim2.new(1, 10, 0.5, 0)
-		ViewportFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+		ViewportFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 		ViewportFrame.Ambient = Color3.fromRGB(175, 175, 175)
-		ViewportFrame.LightColor = Color3.fromRGB(208, 208, 208)
+		ViewportFrame.LightColor = Color3.fromRGB(219, 232, 255)
 		local UICorner = Instance.new("UICorner")
 		UICorner.Parent = ViewportFrame
 		local UIStroke = Instance.new("UIStroke")
@@ -735,7 +735,7 @@ local function CreateGui()
 		if UIGradientEnabled then
 			local UIGradient = Instance.new("UIGradient")
 			UIGradient.Parent = Button
-			UIGradient.Color = ColorSequence.new(Color3.fromRGB(207, 207, 207), Color3.fromRGB(255, 255, 255))
+			UIGradient.Color = ColorSequence.new(Color3.fromRGB(219, 232, 255), Color3.fromRGB(255, 255, 255))
 			UIGradient.Rotation = -90
 		end
 
@@ -1247,7 +1247,7 @@ local function CreateGui()
 		local VPFActive = false
 		local function ShowHoldPreview()
 			if not AnimLoaded then return end
-			ViewportFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+			ViewportFrame.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 			ViewportFrame.BackgroundTransparency = 0
 			if AnimPreviewEnabled and not AnimACTIVE then
 				if Type:find("Running") and RunningTypeEnabled then
@@ -1355,7 +1355,7 @@ local function CreateGui()
 		CheckImage.Name = "CheckImage"
 		CheckImage.AnchorPoint = Vector2.new(0, 0.5)
 		CheckImage.Size = UDim2.new(0, 15, 0, 15)
-		CheckImage.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		CheckImage.BorderColor3 = Color3.fromRGB(55, 108, 211)
 		CheckImage.Position = UDim2.new(0, 0, 0.5, 0)
 		CheckImage.BorderSizePixel = 1
 		CheckImage.BackgroundColor3 = TextBgColor
@@ -1454,7 +1454,7 @@ local function CreateGui()
 
 		RebindButton.AnchorPoint = Vector2.new(1, 0.5)
 		RebindButton.Size = UDim2.new(0, 43, 0, 21)
-		RebindButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		RebindButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 		RebindButton.Position = UDim2.new(1, 0, 0.5, 0)
 		RebindButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 		RebindButton.TextColor3 = Color3.new(0, 0, 0)
@@ -1467,11 +1467,11 @@ local function CreateGui()
 		DoubleButton.Name = "DoubleButton"
 		DoubleButton.AnchorPoint = Vector2.new(1, 0.5)
 		DoubleButton.Size = UDim2.new(0, 15, 0, 15)
-		DoubleButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		DoubleButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 		DoubleButton.Position = UDim2.new(1, -48, 0.5, 0)
 		DoubleButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 		DoubleButton.TextSize = 22
-		DoubleButton.TextColor3 = Color3.fromRGB(129, 129, 129)
+		DoubleButton.TextColor3 = Color3.fromRGB(180, 191, 210)
 		DoubleButton.Text = "+"
 		DoubleButton.TextWrapped = true
 		DoubleButton.Font = Enum.Font.SourceSansBold
@@ -1511,9 +1511,9 @@ local function CreateGui()
 					Hotkey.Value = "Double"..Key
 					BindHotkey()
 				else
-					DoubleButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					DoubleButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 					DoubleButton.BorderSizePixel = 1
-					DoubleButton.TextColor3 = Color3.fromRGB(129, 129, 129)
+					DoubleButton.TextColor3 = Color3.fromRGB(180, 191, 210)
 					Hotkey.Value = Key
 					BindHotkey()
 				end
@@ -1531,9 +1531,9 @@ local function CreateGui()
 						Key = ""
 						isListening = false
 						RebindButton.Text = ""
-						DoubleButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+						DoubleButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 						DoubleButton.BorderSizePixel = 1
-						DoubleButton.TextColor3 = Color3.fromRGB(129, 129, 129)
+						DoubleButton.TextColor3 = Color3.fromRGB(180, 191, 210)
 						ContextActionService:UnbindAction("Emoter"..FrameName)
 						if DebugInfoEnabled then print("Unbinded") end
 						return
@@ -1582,7 +1582,7 @@ local function CreateGui()
 		Line.Name = "Line"
 		Line.AnchorPoint = Vector2.new(0, 0.5)
 		Line.Size = UDim2.new(1, 0, 0, 3)
-		Line.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		Line.BorderColor3 = Color3.fromRGB(55, 108, 211)
 		Line.Position = UDim2.new(0, 0, 0.5, 0)
 		Line.BorderSizePixel = 0
 		Line.BackgroundColor3 = UiButColor
@@ -1951,7 +1951,7 @@ local function CreateGui()
 	OptionsFrame.Name = "OptionsFrame"
 	OptionsFrame.AnchorPoint = Vector2.new(0.5, 0)
 	OptionsFrame.Size = UDim2.new(0, 266, 0, 46)
-	OptionsFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	OptionsFrame.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	OptionsFrame.Visible = false
 	OptionsFrame.Position = UDim2.new(0.5, 0, 1, -43)
 	OptionsFrame.BorderSizePixel = 0
@@ -1968,7 +1968,7 @@ local function CreateGui()
 
 	PauseAnimsButton.Name = "PauseAnimsButton"
 	PauseAnimsButton.Size = UDim2.new(0, 100, 0, 100)
-	PauseAnimsButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	PauseAnimsButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	PauseAnimsButton.BorderSizePixel = 0
 	PauseAnimsButton.BackgroundColor3 = ButtonCol
 	PauseAnimsButton.Image = "rbxassetid://103681828169035"
@@ -1993,7 +1993,7 @@ local function CreateGui()
 
 	PauseAnimateButton.Name = "PauseAnimateButton"
 	PauseAnimateButton.Size = UDim2.new(0, 100, 0, 100)
-	PauseAnimateButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	PauseAnimateButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	PauseAnimateButton.BorderSizePixel = 0
 	PauseAnimateButton.BackgroundColor3 = ButtonCol
 	PauseAnimateButton.Image = "rbxassetid://109849420482663"
@@ -2011,7 +2011,7 @@ local function CreateGui()
 	ReversePlayButton.Name = "ReversePlayButton"
 	ReversePlayButton.ZIndex = 0
 	ReversePlayButton.Size = UDim2.new(0, 100, 0, 100)
-	ReversePlayButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	ReversePlayButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	ReversePlayButton.BorderSizePixel = 0
 	ReversePlayButton.BackgroundColor3 = ButtonCol
 	ReversePlayButton.ImageColor3 = Color3.fromRGB(255, 255, 255)
@@ -2020,7 +2020,7 @@ local function CreateGui()
 
 	SitButton.Name = "SitButton"
 	SitButton.Size = UDim2.new(0, 100, 0, 100)
-	SitButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SitButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	SitButton.BorderSizePixel = 0
 	SitButton.BackgroundColor3 = ButtonCol
 	SitButton.Image = "rbxassetid://94572819761865"
@@ -2033,7 +2033,7 @@ local function CreateGui()
 	EmoteWheelButton.Name = "EmoteWheelButton"
 	EmoteWheelButton.ZIndex = 0
 	EmoteWheelButton.Size = UDim2.new(0, 100, 0, 100)
-	EmoteWheelButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	EmoteWheelButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	EmoteWheelButton.BorderSizePixel = 0
 	EmoteWheelButton.BackgroundColor3 = ButtonCol
 	EmoteWheelButton.ImageColor3 = UiButColor
@@ -2048,7 +2048,7 @@ local function CreateGui()
 	SearchFrame.ZIndex = 0
 	SearchFrame.AnchorPoint = Vector2.new(1, 0)
 	SearchFrame.Size = UDim2.new(0, 164, 0, 35)
-	SearchFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SearchFrame.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	SearchFrame.Position = UDim2.new(1, 31, 0, 34)
 	SearchFrame.BorderSizePixel = 0
 	SearchFrame.BackgroundColor3 = BgColor
@@ -2057,7 +2057,7 @@ local function CreateGui()
 	SearchButton.ZIndex = 0
 	SearchButton.AnchorPoint = Vector2.new(1, 0)
 	SearchButton.Size = UDim2.new(0, 30, 1, 0)
-	SearchButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SearchButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	SearchButton.LayoutOrder = 2
 	SearchButton.Position = UDim2.new(1, 0, 0.075, 0)
 	SearchButton.BorderSizePixel = 0
@@ -2115,7 +2115,7 @@ local function CreateGui()
 	CustomAnimFrame.ZIndex = 0
 	CustomAnimFrame.AnchorPoint = Vector2.new(1, 0)
 	CustomAnimFrame.Size = UDim2.new(0, 194, 0, 35)
-	CustomAnimFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	CustomAnimFrame.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	CustomAnimFrame.Position = UDim2.new(1, 31, 0, 73)
 	CustomAnimFrame.BorderSizePixel = 0
 	CustomAnimFrame.BackgroundColor3 = BgColor
@@ -2125,7 +2125,7 @@ local function CreateGui()
 	CustomAnimButton.Visible = true
 	CustomAnimButton.AnchorPoint = Vector2.new(1, 0)
 	CustomAnimButton.Size = UDim2.new(0, 30, 1, 0)
-	CustomAnimButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	CustomAnimButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	CustomAnimButton.LayoutOrder = 2
 	CustomAnimButton.BorderSizePixel = 0
 	CustomAnimButton.BackgroundColor3 = BgColor
@@ -2179,7 +2179,7 @@ local function CreateGui()
 	AddTempAnimButton.Visible = false
 	AddTempAnimButton.AnchorPoint = Vector2.new(1, 0)
 	AddTempAnimButton.Size = UDim2.new(0, 32, 1, 0)
-	AddTempAnimButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	AddTempAnimButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	AddTempAnimButton.LayoutOrder = 3
 	AddTempAnimButton.Position = UDim2.new(1, 0, 0, 0)
 	AddTempAnimButton.BorderSizePixel = 0
@@ -2197,7 +2197,7 @@ local function CreateGui()
 	DefaultSection.ZIndex = 0
 	DefaultSection.AnchorPoint = Vector2.new(1, 0)
 	DefaultSection.Size = UDim2.new(0, 52, 0, 32)
-	DefaultSection.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	DefaultSection.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	DefaultSection.Position = UDim2.new(1, 51, 1, -104)
 	DefaultSection.BorderSizePixel = 0
 	DefaultSection.BackgroundColor3 = BgColor
@@ -2219,7 +2219,7 @@ local function CreateGui()
 	SpecGameSection.ZIndex = 0
 	SpecGameSection.AnchorPoint = Vector2.new(1, 0)
 	SpecGameSection.Size = UDim2.new(0, 72, 0, 32)
-	SpecGameSection.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SpecGameSection.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	SpecGameSection.Position = UDim2.new(1, 71, 1, -68)
 	SpecGameSection.BorderSizePixel = 0
 	SpecGameSection.BackgroundColor3 = BgColor
@@ -2382,7 +2382,7 @@ local function CreateGui()
 	SettingsFrame.Name = "SettingsFrame"
 	SettingsFrame.AnchorPoint = Vector2.new(0.5, 0)
 	SettingsFrame.Size = UDim2.new(0, 220, 0, 286)
-	SettingsFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SettingsFrame.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	SettingsFrame.Position = MainFrame.Position + UDim2.new(-1, 0, 0, 0)
 	SettingsFrame.BorderSizePixel = 0
 	SettingsFrame.BackgroundColor3 = ScrollBgColor
@@ -2403,7 +2403,7 @@ local function CreateGui()
 	SGSNotification.Name = "SGSNotification"
 	SGSNotification.AutoButtonColor = false
 	SGSNotification.Size = UDim2.new(0, 20, 0, 20)
-	SGSNotification.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SGSNotification.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	SGSNotification.BackgroundTransparency = 1
 	SGSNotification.Position = UDim2.new(0, 2, 0, 28)
 	SGSNotification.BorderSizePixel = 0
@@ -2419,7 +2419,7 @@ local function CreateGui()
 	DataNotification.Name = "AddedDataNotification"
 	DataNotification.AutoButtonColor = false
 	DataNotification.Size = UDim2.new(0, 25, 0, 25)
-	DataNotification.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	DataNotification.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	DataNotification.BackgroundTransparency = 1
 	DataNotification.Position = UDim2.new(0, 0, 0, 1)
 	DataNotification.BorderSizePixel = 0
@@ -2459,7 +2459,7 @@ local function CreateGui()
 	VersionText.Position = UDim2.new(1, -2, 0, 0)
 	VersionText.TextSize = 14
 	VersionText.Text = "V"..ScriptVersion
-	VersionText.TextColor3 = Color3.fromRGB(147, 147, 147)
+	VersionText.TextColor3 = Color3.fromRGB(180, 191, 210)
 	VersionText.TextWrapped = true
 	VersionText.Font = Enum.Font.SourceSans
 	VersionText.TextXAlignment = Enum.TextXAlignment.Right
@@ -2527,7 +2527,7 @@ local function CreateGui()
 
 	PurpleThemeColor.Name = "PurpleThemeColor"
 	PurpleThemeColor.Size = UDim2.new(0, 15, 0, 15)
-	PurpleThemeColor.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	PurpleThemeColor.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	PurpleThemeColor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	PurpleThemeColor.Text = ""
 	PurpleThemeColor.Parent = ThemeOption
@@ -2540,7 +2540,7 @@ local function CreateGui()
 
 	OrangeThemeColor.Name = "OrangeThemeColor"
 	OrangeThemeColor.Size = UDim2.new(0, 15, 0, 15)
-	OrangeThemeColor.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	OrangeThemeColor.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	OrangeThemeColor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	OrangeThemeColor.Text = ""
 	OrangeThemeColor.Parent = ThemeOption
@@ -2553,7 +2553,7 @@ local function CreateGui()
 
 	YellowThemeColor.Name = "YellowThemeColor"
 	YellowThemeColor.Size = UDim2.new(0, 15, 0, 15)
-	YellowThemeColor.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	YellowThemeColor.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	YellowThemeColor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	YellowThemeColor.Text = ""
 	YellowThemeColor.Parent = ThemeOption
@@ -2568,7 +2568,7 @@ local function CreateGui()
 	BlackThemeColor.Size = UDim2.new(0, 15, 0, 15)
 	BlackThemeColor.LayoutOrder = 1
 	BlackThemeColor.BorderColor3 = UiButColor
-	BlackThemeColor.BackgroundColor3 = Color3.fromRGB(65, 65, 65)
+	BlackThemeColor.BackgroundColor3 = Color3.fromRGB(219, 232, 255)
 	BlackThemeColor.Text = ""
 	BlackThemeColor.Parent = ThemeOption
 	AddHoverText(BlackThemeColor, "Black theme")
@@ -2605,7 +2605,7 @@ local function CreateGui()
 	local X05YSixe = Instance.new("TextButton")
 	X05YSixe.Name = "X05YSixe"
 	X05YSixe.Size = UDim2.new(0, 25, 0, 15)
-	X05YSixe.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X05YSixe.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	X05YSixe.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X05YSixe.Text = "0.5x"
 	X05YSixe.Parent = YSizeOption
@@ -2613,7 +2613,7 @@ local function CreateGui()
 	local X1YSize = Instance.new("TextButton")
 	X1YSize.Name = "X1YSize"
 	X1YSize.Size = UDim2.new(0, 20, 0, 15)
-	X1YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X1YSize.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	X1YSize.Position = UDim2.new(0.5861111, 0, 0.2, 0)
 	X1YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X1YSize.Text = "1x"
@@ -2622,7 +2622,7 @@ local function CreateGui()
 	local X15YSize = Instance.new("TextButton")
 	X15YSize.Name = "X15YSize"
 	X15YSize.Size = UDim2.new(0, 25, 0, 15)
-	X15YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X15YSize.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	X15YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X15YSize.Text = "1.5x"
 	X15YSize.Parent = YSizeOption
@@ -2630,7 +2630,7 @@ local function CreateGui()
 	local X2YSize = Instance.new("TextButton")
 	X2YSize.Name = "X2YSize"
 	X2YSize.Size = UDim2.new(0, 20, 0, 15)
-	X2YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X2YSize.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	X2YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X2YSize.Text = "2x"
 	X2YSize.Parent = YSizeOption
@@ -2667,7 +2667,7 @@ local function CreateGui()
 	local X2Size = Instance.new("TextButton")
 	X2Size.Name = "X2Sixe"
 	X2Size.Size = UDim2.new(0, 20, 0, 15)
-	X2Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X2Size.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	X2Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X2Size.Text = "2x"
 	X2Size.Parent = XSizeOption
@@ -2675,7 +2675,7 @@ local function CreateGui()
 	local X3Size = Instance.new("TextButton")
 	X3Size.Name = "X3Size"
 	X3Size.Size = UDim2.new(0, 20, 0, 15)
-	X3Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X3Size.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	X3Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X3Size.Text = "3x"
 	X3Size.Parent = XSizeOption
@@ -2683,7 +2683,7 @@ local function CreateGui()
 	local X4Size = Instance.new("TextButton")
 	X4Size.Name = "X4Size"
 	X4Size.Size = UDim2.new(0, 20, 0, 15)
-	X4Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X4Size.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	X4Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X4Size.Text = "4x"
 	X4Size.Parent = XSizeOption
@@ -2691,7 +2691,7 @@ local function CreateGui()
 	local X5Size = Instance.new("TextButton")
 	X5Size.Name = "X5Size"
 	X5Size.Size = UDim2.new(0, 20, 0, 15)
-	X5Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	X5Size.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	X5Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	X5Size.Text = "5x"
 	X5Size.Parent = XSizeOption
@@ -2752,7 +2752,7 @@ local function CreateGui()
 	DragOptionText.Parent = DragDelayOption
 
 	DelayNumBox.Size = UDim2.new(0, 35, 0, 20)
-	DelayNumBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	DelayNumBox.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	DelayNumBox.BackgroundColor3 = TextBgColor
 	DelayNumBox.TextSize = 14
 	DelayNumBox.TextColor3 = UiButColor
@@ -2765,7 +2765,7 @@ local function CreateGui()
 
 	HotkeysEditOption.Name = "HotkeysEditOption"
 	HotkeysEditOption.Size = UDim2.new(0.55, 0, 0, 20)
-	HotkeysEditOption.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	HotkeysEditOption.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	HotkeysEditOption.LayoutOrder = 4
 	HotkeysEditOption.Position = UDim2.new(0, 0, 0.1558714, 0)
 	HotkeysEditOption.BorderSizePixel = 0
@@ -2787,7 +2787,7 @@ local function CreateGui()
 	HotkeysFrame.Name = "HotkeysFrame"
 	HotkeysFrame.AnchorPoint = Vector2.new(0, 0.5)
 	HotkeysFrame.Size = UDim2.new(0, 220, 0, 138)
-	HotkeysFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	HotkeysFrame.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	HotkeysFrame.Position = UDim2.new(1, 10, 0.76, 0)
 	HotkeysFrame.BorderSizePixel = 0
 	HotkeysFrame.BackgroundColor3 = ScrollBgColor
@@ -2840,7 +2840,7 @@ local function CreateGui()
 
 	SaveSettingsButton.Name = "SaveSettingsButton"
 	SaveSettingsButton.Size = UDim2.new(0, 35, 0, 35)
-	SaveSettingsButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SaveSettingsButton.BorderColor3 = Color3.fromRGB(55, 108, 211)
 	SaveSettingsButton.Position = UDim2.new(0.0518135, 0, 0.845614, 0)
 	SaveSettingsButton.BorderSizePixel = 0
 	SaveSettingsButton.BackgroundColor3 = ButtonCol
@@ -3184,7 +3184,7 @@ local function CreateGui()
 	DefaultSection.MouseButton1Click:Connect(function()
 		ScrollingFrameSpecific.Visible = false
 		DefaultSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
-		SpecGameSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
+		SpecGameSection.UIStroke.Color = Color3.fromRGB(55, 108, 211)
 		if RigType == "R6" then
 			ScrollingFrame.Visible = true
 			ScrollingFrameR15.Visible = false
@@ -3196,7 +3196,7 @@ local function CreateGui()
 
 	SpecGameSection.MouseButton1Click:Connect(function()
 		SpecGameSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
-		DefaultSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
+		DefaultSection.UIStroke.Color = Color3.fromRGB(55, 108, 211)
 		ScrollingFrameSpecific.Visible = true
 		ScrollingFrame.Visible = false
 		ScrollingFrameR15.Visible = false
@@ -4869,7 +4869,7 @@ local function CreateGui()
 		if table.find(UiGradientParts, UiPart.Name) and UIGradientEnabled then
 			local UIGradient = Instance.new("UIGradient")
 			UIGradient.Parent = UiPart
-			UIGradient.Color = ColorSequence.new(Color3.fromRGB(207, 207, 207), Color3.fromRGB(255, 255, 255))
+			UIGradient.Color = ColorSequence.new(Color3.fromRGB(219, 232, 255), Color3.fromRGB(255, 255, 255))
 			UIGradient.Rotation = -90
 		end
 	end
@@ -4998,12 +4998,12 @@ local function CreateGui()
 	-- connections, but replaces the visible legacy interface.
 	-- ============================================================
 	do
-		local BG = Color3.fromRGB(25, 25, 35)
+		local BG = Color3.fromRGB(43, 62, 91)
 		local BLUE = Color3.fromRGB(70, 130, 255)
-		local CARD = Color3.fromRGB(32, 32, 44)
-		local CARD_HOVER = Color3.fromRGB(40, 44, 60)
+		local CARD = Color3.fromRGB(219, 232, 255)
+		local CARD_HOVER = Color3.fromRGB(235, 244, 255)
 		local TEXT = Color3.fromRGB(238, 241, 255)
-		local SUBTEXT = Color3.fromRGB(150, 158, 185)
+		local SUBTEXT = Color3.fromRGB(180, 191, 210)
 
 		-- Keep all legacy objects alive because the original emote logic
 		-- references several of them internally. They are simply hidden.
@@ -5275,7 +5275,7 @@ local function CreateGui()
 		Floating.Visible = false
 		Floating.Position = UDim2.new(0, 18, 0.5, -25)
 		Floating.Size = UDim2.new(0, 41, 0, 41)
-		Floating.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+		Floating.BackgroundColor3 = Color3.fromRGB(43, 62, 91)
 		Floating.BorderSizePixel = 0
 		Floating.Text = "🌸"
 		Floating.TextSize = 20
@@ -5481,3 +5481,683 @@ if not IsInStudio then
 		pcall(function() SaveData("Update") end)
 	end
 end
+
+-- ============================================================================
+-- SIEXTHER VIPUNIV liquid-glass theme (visual only, appended block)
+-- Logic/functions above are untouched; in the original body only
+-- Color3.fromRGB literal values were remapped to the VIPUNIV palette.
+-- This block only restyles the already-created GUI (transparency, gradients,
+-- strokes, shadow, sheen; NO blur). It is pcall-wrapped: a theme error can
+-- never break the script. Palette/values copied exactly from VIPUNIV glass:
+-- primary 70,130,255 / accent 100,200,255 / bg 43,62,91 / button 219,232,255
+-- panelTransparency 0.48 / cardTransparency 0.88. Blur removed per user.
+-- File: n-main/et.lua
+-- ============================================================================
+task.spawn(function()
+	local ok, err = pcall(function()
+		local Players = game:GetService("Players")
+		local Lighting = game:GetService("Lighting")
+		local TweenService = game:GetService("TweenService")
+		local LocalPlayer = Players.LocalPlayer
+		if not LocalPlayer then
+			return
+		end
+
+		local GUI_CONFIG = {
+			{ Name = "Emoter", Mode = "full" },
+		}
+		local RUNTIME_NEUTRAL = false
+
+		local PRIMARY = Color3.fromRGB(70, 130, 255)
+		local BG = Color3.fromRGB(43, 62, 91)
+		local CARD = Color3.fromRGB(219, 232, 255)
+		local CONTAINER = Color3.fromRGB(50, 65, 90)
+		local STROKE_BLUE = Color3.fromRGB(55, 108, 211)
+		local MUTED = Color3.fromRGB(176, 189, 211)
+		local PANEL_TRANS = 0.48
+		local CARD_TRANS = 0.88
+
+		-- Global duplicate guard: several themed files (or re-executing the
+		-- same file) must never stack watchers/decorations on one GUI.
+		local env = (type(getgenv) == "function" and getgenv()) or _G
+		local registry = env.__SIEXTHER_VIPUNIV_GLASS
+		if type(registry) ~= "table" then
+			registry = { themed = setmetatable({}, { __mode = "k" }), watching = {} }
+			env.__SIEXTHER_VIPUNIV_GLASS = registry
+		end
+
+		local function colorEq(a, b)
+			return math.abs(a.R - b.R) < 0.004
+				and math.abs(a.G - b.G) < 0.004
+				and math.abs(a.B - b.B) < 0.004
+		end
+
+		local function addGlassEdge(stroke)
+			if stroke:FindFirstChild("GlassEdge") then
+				return
+			end
+			local shine = Instance.new("UIGradient")
+			shine.Name = "GlassEdge"
+			shine.Rotation = 125
+			shine.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(133, 184, 255)),
+				ColorSequenceKeypoint.new(0.35, PRIMARY),
+				ColorSequenceKeypoint.new(0.75, Color3.fromRGB(55, 108, 211)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(139, 194, 255)),
+			})
+			shine.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.38, 0.36),
+				NumberSequenceKeypoint.new(0.72, 0.78),
+				NumberSequenceKeypoint.new(1, 0.12),
+			})
+			shine.Parent = stroke
+		end
+
+		local function addGlassFill(object)
+			if object:FindFirstChild("GlassFill") then
+				return
+			end
+			if object:FindFirstChildOfClass("UIGradient") then
+				return
+			end
+			local fill = Instance.new("UIGradient")
+			fill.Name = "GlassFill"
+			fill.Rotation = 105
+			fill.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+				ColorSequenceKeypoint.new(0.48, Color3.fromRGB(183, 207, 243)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 244, 255)),
+			})
+			fill.Parent = object
+		end
+
+		local function removeGlassFill(object)
+			local fill = object:FindFirstChild("GlassFill")
+			if fill then
+				fill:Destroy()
+			end
+		end
+
+		-- VIPUNIV Glass.surface: transparency + corner + primary stroke + edge.
+		local function glassSurface(object, transparency, radius, edge)
+			object.BackgroundTransparency = transparency
+			object.BorderSizePixel = 0
+			local corner = object:FindFirstChildOfClass("UICorner") or Instance.new("UICorner", object)
+			corner.CornerRadius = UDim.new(0, radius)
+			local stroke = object:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", object)
+			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			stroke.Color = PRIMARY
+			stroke.Thickness = radius >= 20 and 1.6 or 1
+			stroke.Transparency = edge or 0.78
+			addGlassEdge(stroke)
+			return stroke
+		end
+
+		local function animateStroke(gui, stroke)
+			task.spawn(function()
+				local edge = stroke:FindFirstChild("GlassEdge")
+				if not edge then
+					return
+				end
+				edge.Offset = Vector2.new(-1, 0)
+				while gui.Parent and edge.Parent do
+					local forth = TweenService:Create(
+						edge,
+						TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+						{ Offset = Vector2.new(1, 0) }
+					)
+					forth:Play()
+					forth.Completed:Wait()
+					if not (gui.Parent and edge.Parent) then
+						break
+					end
+					local back = TweenService:Create(
+						edge,
+						TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+						{ Offset = Vector2.new(-1, 0) }
+					)
+					back:Play()
+					back.Completed:Wait()
+				end
+			end)
+		end
+
+		local containers = {}
+		local function addContainer(inst)
+			if inst and not table.find(containers, inst) then
+				table.insert(containers, inst)
+			end
+		end
+		pcall(function()
+			if gethui then
+				addContainer(gethui())
+			end
+		end)
+		pcall(function()
+			addContainer(game:GetService("CoreGui"))
+		end)
+		pcall(function()
+			addContainer(LocalPlayer:WaitForChild("PlayerGui", 5))
+		end)
+
+		local function guiMatches(gui, cfg)
+			if not gui:IsA("ScreenGui") or gui.Name ~= cfg.Name then
+				return false
+			end
+			if gui:GetAttribute("VIPGlassIgnore") then
+				return false
+			end
+			if cfg.Require then
+				local found = false
+				for _, d in ipairs(gui:GetDescendants()) do
+					if d.Name == cfg.Require then
+						found = true
+						break
+					end
+				end
+				if not found then
+					return false
+				end
+			end
+			if cfg.RequireText then
+				local found = false
+				for _, d in ipairs(gui:GetDescendants()) do
+					if d:IsA("TextButton") and d.Text == cfg.RequireText then
+						found = true
+						break
+					end
+				end
+				if not found then
+					return false
+				end
+			end
+			return true
+		end
+
+		local function depthOf(gui, inst)
+			local depth = 0
+			local cur = inst
+			while cur and cur ~= gui do
+				depth += 1
+				cur = cur.Parent
+			end
+			return depth
+		end
+
+		local function findPanel(gui)
+			local camera = workspace.CurrentCamera
+			local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
+			local best, bestArea = nil, 0
+			for _, d in ipairs(gui:GetDescendants()) do
+				if (d:IsA("Frame") or d:IsA("CanvasGroup")) and depthOf(gui, d) <= 4 then
+					if d.BackgroundTransparency < 0.9 then
+						local w = math.max(d.AbsoluteSize.X, d.Size.X.Offset)
+						local h = math.max(d.AbsoluteSize.Y, d.Size.Y.Offset)
+						local fullScreen = w >= viewport.X * 0.98 and h >= viewport.Y * 0.98
+						if w >= 140 and h >= 70 and not fullScreen and w * h > bestArea then
+							bestArea = w * h
+							best = d
+						end
+					end
+				end
+			end
+			return best
+		end
+
+		local function themeGui(gui, cfg, attempt)
+			if registry.themed[gui] or gui:GetAttribute("SIEXTHERGlassVIPUNIV") then
+				return
+			end
+			if gui:GetAttribute("VIPGlassIgnore") then
+				return
+			end
+			-- Wait briefly for children/layout (and for GUIs that start
+			-- disabled until their modern UI is ready).
+			if (attempt or 0) < 24 and (#gui:GetChildren() == 0 or (cfg.Mode == "full" and not gui.Enabled)) then
+				task.delay(0.25, themeGui, gui, cfg, (attempt or 0) + 1)
+				return
+			end
+			registry.themed[gui] = true
+			gui:SetAttribute("SIEXTHERGlassVIPUNIV", true)
+
+			local connections = {}
+			local function connect(signal, fn)
+				local c = signal:Connect(fn)
+				table.insert(connections, c)
+				return c
+			end
+
+			-- No blur: destroy a leftover "Ilhan" blur from a previous
+			-- execute so re-running in the same session removes it.
+			local leftoverBlur = Lighting:FindFirstChild("Ilhan")
+			if leftoverBlur and leftoverBlur:IsA("BlurEffect") then
+				leftoverBlur:Destroy()
+			end
+
+			local panel = nil
+			local shadow = nil
+			local overlay = nil
+			if cfg.Mode == "full" then
+				panel = findPanel(gui)
+			end
+
+			if panel then
+				panel.BackgroundColor3 = BG
+				local panelStroke = glassSurface(panel, PANEL_TRANS, 22, 0.18)
+				if not panel:FindFirstChild("GlassTint") then
+					local tint = Instance.new("UIGradient")
+					tint.Name = "GlassTint"
+					tint.Rotation = 100
+					tint.Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 244, 255)),
+						ColorSequenceKeypoint.new(0.42, Color3.fromRGB(148, 185, 233)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(209, 231, 255)),
+					})
+					tint.Parent = panel
+				end
+				animateStroke(gui, panelStroke)
+
+				-- Rim + sheen in a clipping overlay; the panel's own
+				-- ClipsDescendants is left exactly as the script set it.
+				overlay = Instance.new("Frame")
+				overlay.Name = "SIEXTHERGlassOverlay"
+				overlay.Active = false
+				overlay.BackgroundTransparency = 1
+				overlay.BorderSizePixel = 0
+				overlay.Size = UDim2.fromScale(1, 1)
+				overlay.ZIndex = panel.ZIndex
+				overlay.ClipsDescendants = true
+				Instance.new("UICorner", overlay).CornerRadius = UDim.new(0, 22)
+				overlay.Parent = panel
+
+				local innerRim = Instance.new("Frame")
+				innerRim.Name = "LiquidInnerRim"
+				innerRim.Active = false
+				innerRim.Size = UDim2.new(1, -6, 1, -6)
+				innerRim.Position = UDim2.new(0, 3, 0, 3)
+				innerRim.BackgroundTransparency = 1
+				innerRim.ZIndex = panel.ZIndex
+				innerRim.Parent = overlay
+				Instance.new("UICorner", innerRim).CornerRadius = UDim.new(0, 19)
+				local rimStroke = Instance.new("UIStroke", innerRim)
+				rimStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				rimStroke.Color = Color3.fromRGB(146, 193, 255)
+				rimStroke.Transparency = 0.77
+				rimStroke.Thickness = 1
+				local rimShine = Instance.new("UIGradient", rimStroke)
+				rimShine.Rotation = 105
+				rimShine.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.08),
+					NumberSequenceKeypoint.new(0.48, 0.85),
+					NumberSequenceKeypoint.new(1, 0.26),
+				})
+
+				local sheen = Instance.new("Frame")
+				sheen.Name = "LiquidSheen"
+				sheen.Active = false
+				sheen.Position = UDim2.new(0, -90, 0, 0)
+				sheen.Size = UDim2.new(0, 92, 1, 0)
+				sheen.Rotation = -12
+				sheen.BackgroundColor3 = Color3.fromRGB(178, 219, 255)
+				sheen.BackgroundTransparency = 0.95
+				sheen.BorderSizePixel = 0
+				sheen.ZIndex = panel.ZIndex
+				sheen.Parent = overlay
+				local sheenFade = Instance.new("UIGradient", sheen)
+				sheenFade.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 1),
+					NumberSequenceKeypoint.new(0.45, 0.18),
+					NumberSequenceKeypoint.new(0.55, 0.18),
+					NumberSequenceKeypoint.new(1, 1),
+				})
+				task.spawn(function()
+					while gui.Parent and sheen.Parent do
+						if panel.Visible and gui.Enabled then
+							sheen.Position = UDim2.new(0, -90, 0, 0)
+							local sweep = TweenService:Create(
+								sheen,
+								TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+								{ Position = UDim2.new(1, 60, 0, 0) }
+							)
+							sweep:Play()
+							sweep.Completed:Wait()
+						end
+						task.wait(7)
+					end
+				end)
+
+				-- Exterior soft shadow (sibling of the panel, 5 layers).
+				if panel.Parent then
+					shadow = Instance.new("Frame")
+					shadow.Name = "GlassShadow"
+					shadow.Active = false
+					shadow.AnchorPoint = panel.AnchorPoint
+					shadow.BackgroundTransparency = 1
+					shadow.BorderSizePixel = 0
+					shadow.ZIndex = panel.ZIndex - 1
+					shadow.Visible = false
+					shadow.Parent = panel.Parent
+					for i = 1, 5 do
+						local layer = Instance.new("Frame")
+						layer.Name = "ShadowLayer"
+						layer.Active = false
+						layer.AnchorPoint = Vector2.new(0.5, 0.5)
+						layer.Position = UDim2.new(0.5, 0, 0.5, 5)
+						layer.Size = UDim2.new(1, i * 5, 1, i * 5)
+						layer.BackgroundColor3 = Color3.fromRGB(4, 8, 18)
+						layer.BackgroundTransparency = 0.96
+						layer.BorderSizePixel = 0
+						layer.Parent = shadow
+						Instance.new("UICorner", layer).CornerRadius = UDim.new(0, 22 + i * 2)
+					end
+					local function syncShadow()
+						if not shadow.Parent then
+							return
+						end
+						shadow.AnchorPoint = panel.AnchorPoint
+						shadow.Position = panel.Position
+						shadow.Size = panel.Size
+						shadow.Visible = panel.Visible and gui.Enabled
+					end
+					connect(panel:GetPropertyChangedSignal("Position"), syncShadow)
+					connect(panel:GetPropertyChangedSignal("Size"), syncShadow)
+					connect(panel:GetPropertyChangedSignal("Visible"), syncShadow)
+					connect(gui:GetPropertyChangedSignal("Enabled"), syncShadow)
+					syncShadow()
+				end
+			end
+
+			-- Floating/minimized buttons: glass + animated stroke, like the
+			-- Cobalt floating button. Size/position are never touched.
+			local floated = setmetatable({}, { __mode = "k" })
+			local function maybeFloat(object)
+				if floated[object] or cfg.Mode == "overlay" then
+					return
+				end
+				if not object:IsA("GuiButton") then
+					return
+				end
+				if panel and object:IsDescendantOf(panel) then
+					local n = object.Name:lower()
+					if not (n:find("float") or n:find("open") or n:find("show")) then
+						return
+					end
+				end
+				if depthOf(gui, object) > 3 then
+					return
+				end
+				local w = math.max(object.AbsoluteSize.X, object.Size.X.Offset)
+				local h = math.max(object.AbsoluteSize.Y, object.Size.Y.Offset)
+				local n = object.Name:lower()
+				local named = n:find("float") or n:find("open") or n:find("show") or n:find("mini")
+				if not named and object.Parent ~= gui then
+					return
+				end
+				if w > 110 or h > 110 then
+					return
+				end
+				if object.BackgroundTransparency >= 0.95 and not named then
+					return
+				end
+				floated[object] = true
+				object.BackgroundColor3 = BG
+				local stroke = glassSurface(object, PANEL_TRANS, 11, 0.18)
+				addGlassFill(object)
+				animateStroke(gui, stroke)
+			end
+
+			-- Card/container watcher. Only touches BackgroundTransparency
+			-- when the script left it at 0 (or at our value); disabled/fade/
+			-- overlay state values are never fought.
+			local ourTrans = setmetatable({}, { __mode = "k" })
+			local applying = setmetatable({}, { __mode = "k" })
+
+			local function glassTransFor(object)
+				local c = object.BackgroundColor3
+				local size = object.AbsoluteSize
+				local large = size.X >= 200 and size.Y >= 80
+				if colorEq(c, CARD) then
+					return CARD_TRANS
+				elseif colorEq(c, CONTAINER) then
+					return large and 0.55 or 0.7
+				elseif colorEq(c, BG) then
+					return large and 0.55 or 0.7
+				elseif colorEq(c, PRIMARY) then
+					if size.X >= 24 and size.Y >= 16 then
+						return 0.28
+					end
+					return nil
+				elseif colorEq(c, MUTED) then
+					if size.X >= 24 and size.Y >= 12 and size.Y <= 40 then
+						return 0.7
+					end
+					return nil
+				end
+				return nil
+			end
+
+
+			-- Seamless bars: a full-width header/footer bar (or sidebar)
+			-- that is a direct child of the panel must not render as a
+			-- solid strip over the glass panel (black TitleBar bug).
+			-- Make its background fully transparent so the panel glass
+			-- shows through; title/buttons on it stay untouched. Cover
+			-- frames inside such a bar go transparent too.
+			local bars = setmetatable({}, { __mode = "k" })
+			local function isBar(object)
+				if not panel or not object:IsA("Frame") then
+					return false
+				end
+				local size = object.AbsoluteSize
+				local psize = panel.AbsoluteSize
+				if psize.X <= 0 or psize.Y <= 0 or size.X <= 0 then
+					return false
+				end
+				if bars[object.Parent] and size.X >= psize.X * 0.9 then
+					return true
+				end
+				if object.Parent ~= panel then
+					return false
+				end
+				local pos = object.AbsolutePosition
+				local ppos = panel.AbsolutePosition
+				if size.X >= psize.X * 0.9 and size.Y <= 64 and size.Y >= 8 then
+					local top = math.abs(pos.Y - ppos.Y) <= 3
+					local bottom = math.abs((pos.Y + size.Y) - (ppos.Y + psize.Y)) <= 3
+					if top or bottom then
+						return true
+					end
+				end
+				if size.Y >= psize.Y * 0.9 and size.X <= 72 and size.X >= 24 then
+					return true
+				end
+				return false
+			end
+
+			local applyObject
+			applyObject = function(object)
+				if applying[object] or not object.Parent or cfg.Mode == "overlay" then
+					return
+				end
+				if object == panel or object == shadow or floated[object] then
+					return
+				end
+				if shadow and object:IsDescendantOf(shadow) then
+					return
+				end
+				if overlay and object:IsDescendantOf(overlay) then
+					return
+				end
+				if isBar(object) then
+					bars[object] = true
+					local cur = object.BackgroundTransparency
+					if cur == 0 or cur == ourTrans[object] then
+						object.BackgroundTransparency = 1
+						ourTrans[object] = 1
+						removeGlassFill(object)
+					end
+					return
+				end
+				applying[object] = true
+				-- dex-style serialized GUIs use Color3.new floats; remap
+				-- neutral dark surfaces at runtime (visual only).
+				if RUNTIME_NEUTRAL and object.BackgroundTransparency == 0 then
+					local c = object.BackgroundColor3
+					local mx = math.max(c.R, c.G, c.B)
+					local mn = math.min(c.R, c.G, c.B)
+					if mx - mn < 0.14 and mx < 0.32 and not colorEq(c, BG) and not colorEq(c, CONTAINER) then
+						object.BackgroundColor3 = mx <= 0.18 and BG or CONTAINER
+					end
+				end
+				local target = glassTransFor(object)
+				local current = object.BackgroundTransparency
+				if target then
+					if current == 0 or current == ourTrans[object] then
+						if current ~= target then
+							object.BackgroundTransparency = target
+						end
+						ourTrans[object] = target
+						addGlassFill(object)
+						local size = object.AbsoluteSize
+						if size.X >= 48 and size.Y >= 22 then
+							local corner = object:FindFirstChildOfClass("UICorner")
+							if corner and corner.CornerRadius.Scale == 0 and corner.CornerRadius.Offset < 11 then
+								corner.CornerRadius = UDim.new(0, 11)
+							end
+							local stroke = object:FindFirstChildOfClass("UIStroke")
+							if stroke and (colorEq(stroke.Color, CARD) or colorEq(stroke.Color, STROKE_BLUE)) then
+								stroke.Color = PRIMARY
+								stroke.Transparency = 0.62
+								addGlassEdge(stroke)
+							end
+						end
+					end
+				else
+					if ourTrans[object] ~= nil and current == ourTrans[object] then
+						object.BackgroundTransparency = 0
+					end
+					ourTrans[object] = nil
+					removeGlassFill(object)
+				end
+				applying[object] = nil
+			end
+
+			local function applyStroke(stroke)
+				if cfg.Mode == "overlay" then
+					return
+				end
+				local parent = stroke.Parent
+				if not parent or parent == panel or floated[parent] then
+					return
+				end
+				if shadow and stroke:IsDescendantOf(shadow) then
+					return
+				end
+				if overlay and stroke:IsDescendantOf(overlay) then
+					return
+				end
+				local c = stroke.Color
+				local mx = math.max(c.R, c.G, c.B)
+				local mn = math.min(c.R, c.G, c.B)
+				local neutral = mx - mn < 0.14
+				if colorEq(c, CARD) or colorEq(c, STROKE_BLUE) or (neutral and mx < 0.6) or colorEq(c, Color3.new(1, 1, 1)) then
+					stroke.Color = PRIMARY
+					if stroke.Transparency == 0 then
+						stroke.Transparency = 0.62
+					end
+					addGlassEdge(stroke)
+				elseif not colorEq(c, PRIMARY) then
+					local edge = stroke:FindFirstChild("GlassEdge")
+					if edge then
+						edge:Destroy()
+					end
+				end
+			end
+
+			local watched = setmetatable({}, { __mode = "k" })
+			local function watch(inst)
+				if watched[inst] then
+					return
+				end
+				if inst:IsA("GuiObject") then
+					watched[inst] = true
+					connect(inst:GetPropertyChangedSignal("BackgroundColor3"), function()
+						applyObject(inst)
+					end)
+					connect(inst:GetPropertyChangedSignal("BackgroundTransparency"), function()
+						if inst.BackgroundTransparency == 0 then
+							applyObject(inst)
+						end
+					end)
+					connect(inst:GetPropertyChangedSignal("AbsoluteSize"), function()
+						applyObject(inst)
+						maybeFloat(inst)
+					end)
+					connect(inst.ChildAdded, function(child)
+						if child:IsA("UIGradient") and child.Name ~= "GlassFill" then
+							removeGlassFill(inst)
+						end
+					end)
+					maybeFloat(inst)
+					applyObject(inst)
+					task.defer(function()
+						maybeFloat(inst)
+						applyObject(inst)
+					end)
+				elseif inst:IsA("UIStroke") then
+					watched[inst] = true
+					connect(inst:GetPropertyChangedSignal("Color"), function()
+						applyStroke(inst)
+					end)
+					applyStroke(inst)
+				end
+			end
+
+			for _, inst in ipairs(gui:GetDescendants()) do
+				watch(inst)
+			end
+			connect(gui.DescendantAdded, watch)
+
+			connect(gui.Destroying, function()
+				registry.themed[gui] = nil
+				for _, c in ipairs(connections) do
+					pcall(function()
+						c:Disconnect()
+					end)
+				end
+				if shadow then
+					shadow:Destroy()
+				end
+			end)
+
+		end
+
+		-- Theme IMMEDIATELY (no startup delay): card literals are light
+		-- (219,232,255) and only become glass once transparency is applied,
+		-- so any wait shows white buttons on first execute. The container
+		-- watcher below catches GUIs created later / replacements in the
+		-- same frame they are parented.
+		for _, cfg in ipairs(GUI_CONFIG) do
+			for _, container in ipairs(containers) do
+				for _, child in ipairs(container:GetChildren()) do
+					if guiMatches(child, cfg) then
+						pcall(themeGui, child, cfg)
+					end
+				end
+			end
+			if not registry.watching[cfg.Name] then
+				registry.watching[cfg.Name] = true
+				for _, container in ipairs(containers) do
+					container.DescendantAdded:Connect(function(inst)
+						if guiMatches(inst, cfg) then
+							pcall(themeGui, inst, cfg)
+						end
+					end)
+				end
+			end
+		end
+	end)
+	-- Silent on failure by user request: no print/warn theme messages.
+	local _ = ok
+end)
