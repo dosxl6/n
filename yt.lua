@@ -1353,7 +1353,7 @@ local function buildUi()
     gui = Instance.new("ScreenGui")
     gui.Name = "SX_CART"
     gui.ResetOnSpawn = false
-    gui.DisplayOrder = 9999
+    gui.DisplayOrder = 99
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     gui.Parent = parent
 
